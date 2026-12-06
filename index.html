@@ -398,6 +398,21 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .jvid-name{font-size:11.5px;color:var(--ink);line-height:1.3}
 .jvid-name small{display:block;font-size:10px;color:var(--ink-3)}
 .jvid-chip button{border:0;background:transparent;color:var(--ink-3);font-size:15px;cursor:pointer;padding:0 2px}
+/* 成长历程通用文件附件 */
+.jfile-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.jfile-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--surface-2);max-width:100%}
+.jfile-ico{width:36px;height:36px;flex:0 0 auto;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:19px;background:#e8f0ff}
+.jfile-name{font-size:11.5px;color:var(--ink);line-height:1.3;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jfile-name small{display:block;font-size:10px;color:var(--ink-3)}
+.jfile-chip button{border:0;background:transparent;color:var(--ink-3);font-size:15px;cursor:pointer;padding:0 2px}
+.tl-files{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.tl-file{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--surface-2);cursor:pointer;max-width:100%;transition:.15s}
+.tl-file:hover{border-color:var(--brand-2);background:#fff}
+.tl-file .fi{font-size:19px}
+.tl-file .fn{font-size:11.5px;color:var(--ink);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-file .fn small{display:block;font-size:10px;color:var(--ink-3)}
+.pf-files{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.pf-file{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2ebe7;border-radius:8px;padding:5px 10px;font-size:11.5px;color:#1c5b50;background:#f7faf8}
 .vid-overlay{position:fixed;inset:0;background:rgba(8,20,17,.86);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
 .vid-modal{background:#0f2b25;border-radius:14px;overflow:hidden;max-width:760px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .vid-modal-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:#e8f2ee;font-size:13px;font-weight:600}
@@ -888,7 +903,7 @@ function portfolioHTML(){
   const radar=radarSVG(vals,220);
   const secs=Object.keys(groups).map(t=>`<section><h2>${t}</h2>${groups[t].map(m=>{
     const ti=typeInfo(m.type);
-    return `<article><div class="ah"><span class="badge" style="background:${ti.c}">${ti.t}</span><time>${m.date}</time></div><h3>${esc(m.title)}</h3>${m.desc?`<p>${esc(m.desc)}</p>`:''}${(m.skills||[]).length?`<div class="tags">${m.skills.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${m.result?`<p class="result">成果：${esc(m.result)}</p>`:''}${m.link?`<p class="link">相关链接：${esc(m.link)}</p>`:''}${(m.videos&&m.videos.length)?`<div class="pf-videos">${m.videos.map(v=>`<div class="pf-video">${v.cover?`<img src="${v.cover}" alt="视频封面">`:'<div class="pf-video-ph">🎬</div>'}<span class="pf-vbadge">🎬 视频佐证 · ${fmtDur(v.dur)}</span></div>`).join('')}</div>`:''}</article>`;}).join('')}</section>`).join('');
+    return `<article><div class="ah"><span class="badge" style="background:${ti.c}">${ti.t}</span><time>${m.date}</time></div><h3>${esc(m.title)}</h3>${m.desc?`<p>${esc(m.desc)}</p>`:''}${(m.skills||[]).length?`<div class="tags">${m.skills.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${m.result?`<p class="result">成果：${esc(m.result)}</p>`:''}${m.link?`<p class="link">相关链接：${esc(m.link)}</p>`:''}${(m.videos&&m.videos.length)?`<div class="pf-videos">${m.videos.map(v=>`<div class="pf-video">${v.cover?`<img src="${v.cover}" alt="视频封面">`:'<div class="pf-video-ph">🎬</div>'}<span class="pf-vbadge">🎬 视频佐证 · ${fmtDur(v.dur)}</span></div>`).join('')}</div>`:''}${(m.files&&m.files.length)?`<div class="pf-files">${m.files.map(f=>{const[ico]=fileIcon(f.name);return `<span class="pf-file">${ico} ${esc(f.name.slice(0,26))}</span>`;}).join('')}</div>`:''}</article>`;}).join('')}</section>`).join('');
   return`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(pf.name||'我')}的大学成长历程</title><style>
     *{box-sizing:border-box}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d2b28;background:#f6f4ee;line-height:1.7;margin:0}
     .page{max-width:900px;margin:0 auto;padding:0 24px 60px}
@@ -955,7 +970,7 @@ PAGES.journey = ()=>{
     <div class="s"><b>${list.length}</b><span>成长记录</span></div>
     <div class="s"><b>${terms.length}</b><span>覆盖学期</span></div>
     <div class="s"><b>${MTYPES.map(t=>list.filter(m=>m.type===t.k).length).reduce((a,b)=>a+b,0)}</b><span>成果沉淀</span></div>
-    <div class="s"><b>${list.filter(m=>(m.imgs&&m.imgs.length)||(m.videos&&m.videos.length)).length}</b><span>含佐证材料</span></div>
+    <div class="s"><b>${list.filter(m=>(m.imgs&&m.imgs.length)||(m.videos&&m.videos.length)||(m.files&&m.files.length)).length}</b><span>含佐证材料</span></div>
   </div>
 
   <div class="card">
@@ -985,6 +1000,11 @@ PAGES.journey = ()=>{
         <div style="font-size:12px;color:var(--ink-2);margin-bottom:7px;font-weight:600">佐证材料 · 视频（完整存在本机，可随时播放；作品集只显示封面）</div>
         <input type="file" id="jVideos" accept="video/*" multiple style="font-size:12.5px">
         <div id="jVidPreview" class="jvid-preview"></div>
+      </div>
+      <div class="input-row" style="display:block">
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:7px;font-weight:600">佐证材料 · 文件（PDF / Word / PPT / Excel / CAD图纸 等任意格式，完整存在本机）</div>
+        <input type="file" id="jFiles" multiple style="font-size:12.5px">
+        <div id="jFilePreview" class="jfile-preview"></div>
       </div>
       <div class="input-row" style="margin-bottom:4px"><button class="btn primary" id="jAdd">保存这笔成长</button></div>
     </div>
@@ -1066,12 +1086,14 @@ function renderJTimeline(){
       ${m.link?`<div class="tl-desc" style="font-size:11.5px;color:#3f628f">🔗 ${esc(m.link)}</div>`:''}
       ${(m.imgs&&m.imgs.length)?`<div class="tl-imgs">${m.imgs.map((src,i)=>`<img src="${src}" data-jimg="${m.id}-${i}" title="点击查看大图">`).join('')}</div>`:''}
       ${(m.videos&&m.videos.length)?`<div class="tl-videos">${m.videos.map((v,i)=>`<div class="tl-video" data-jvid="${v.id}" title="点击播放视频">${v.cover?`<img src="${v.cover}">`:'<div class="tl-video-ph">🎬</div>'}<span class="play-badge">▶ ${fmtDur(v.dur)}</span><span class="vname">${esc(v.name.slice(0,16))}</span></div>`).join('')}</div>`:''}
+      ${(m.files&&m.files.length)?`<div class="tl-files">${m.files.map((f,i)=>{const[ico,bg]=fileIcon(f.name);return `<div class="tl-file" data-jfile="${f.id}" title="点击打开文件/下载">${ico}<span class="fn">${esc(f.name.slice(0,22))}<small>${fmtSize(f.size)}</small></span></div>`;}).join('')}</div>`:''}
     </div>`;}).join('')}
     </div>`).join('')}</div>`;
-  $$('[data-jdel]',box).forEach(b=>b.onclick=()=>{if(confirm('删除这条成长记录？其中的视频佐证也会一并删除。')){const m=S.milestones.find(x=>x.id===b.dataset.jdel);if(m&&m.videos)m.videos.forEach(v=>vdbDel(v.id).catch(()=>{}));S.milestones=S.milestones.filter(x=>x.id!==b.dataset.jdel);save();renderJTimeline();toast('已删除');}});
+  $$('[data-jdel]',box).forEach(b=>b.onclick=()=>{if(confirm('删除这条成长记录？其中的视频和文件佐证也会一并删除。')){const m=S.milestones.find(x=>x.id===b.dataset.jdel);if(m&&m.videos)m.videos.forEach(v=>vdbDel(v.id).catch(()=>{}));if(m&&m.files)m.files.forEach(f=>vdbDel(f.id).catch(()=>{}));S.milestones=S.milestones.filter(x=>x.id!==b.dataset.jdel);save();renderJTimeline();toast('已删除');}});
   $$('[data-jedit]',box).forEach(b=>b.onclick=()=>editMilestone(b.dataset.jedit));
   $$('[data-jimg]',box).forEach(b=>b.onclick=()=>{const[a,i]=b.dataset.jimg.split('-');const m=S.milestones.find(x=>x.id===a);if(m&&m.imgs[i])window.open(m.imgs[i]);});
   $$('[data-jvid]',box).forEach(b=>b.onclick=()=>playGrowthVideo(b.dataset.jvid));
+  $$('[data-jfile]',box).forEach(b=>{const id=b.dataset.jfile;const m=(S.milestones||[]).find(x=>(x.files||[]).some(f=>f.id===id));b.onclick=()=>openGrowthFile(id,m&&m.files.find(f=>f.id===id).name);});
 }
 // 播放成长历程视频：从 IndexedDB 读取 Blob，弹出播放器
 async function playGrowthVideo(id){
@@ -1100,11 +1122,16 @@ function editMilestone(id){
   $('#jDesc').value=m.desc||'';$('#jResult').value=m.result||'';$('#jLink').value=m.link||'';
   $('#jAdd').dataset.edit=id;
   PENDING_VID=[]; // 编辑时视频从 m.videos 读取，新增视频才进 PENDING_VID
+  PENDING_FILE=[]; // 编辑时文件从 m.files 读取，新增文件才进 PENDING_FILE
   $$('#jSkills button').forEach(b=>b.classList.toggle('on',(m.skills||[]).includes(b.dataset.skill)));
   const pv=$('#jVidPreview');
   if(pv&&m.videos&&m.videos.length){
     pv.innerHTML='<div style="font-size:11px;color:var(--ink-3);width:100%">本记录已有 '+m.videos.length+' 个视频（下方时间轴可见）；如要追加，继续上传即可。</div>';
   }else renderVidPreview();
+  const pf=$('#jFilePreview');
+  if(pf&&m.files&&m.files.length){
+    pf.innerHTML='<div style="font-size:11px;color:var(--ink-3);width:100%">本记录已有 '+m.files.length+' 个文件佐证（下方时间轴可见）；如要追加，继续上传即可。</div>';
+  }else renderFilePreview();
   $('#jForm').classList.remove('hidden');
   $('#jForm').scrollIntoView({behavior:'smooth',block:'center'});
   toast('已载入，修改后点保存');
@@ -1113,7 +1140,7 @@ function editMilestone(id){
 const JDRAFT_IMG_MAX=12;
 let jDraftTimer=null;
 function jDraftEmpty(d){
-  return !d||((!d.title||!d.title.trim())&&(!d.desc||!d.desc.trim())&&(!d.result||!d.result.trim())&&(!d.link||!d.link.trim())&&!(d.imgNames&&d.imgNames.length)&&!(d.vids&&d.vids.length));
+  return !d||((!d.title||!d.title.trim())&&(!d.desc||!d.desc.trim())&&(!d.result||!d.result.trim())&&(!d.link||!d.link.trim())&&!(d.imgNames&&d.imgNames.length)&&!(d.vids&&d.vids.length)&&!(d.files&&d.files.length));
 }
 function collectJDraft(){
   const t=$('#jTitle');if(!t)return null;
@@ -1121,7 +1148,8 @@ function collectJDraft(){
     desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),
     skills:$$('#jSkills button.on').map(b=>b.dataset.skill),
     imgNames:[...($('#jImgs').files||[])].map(f=>f.name),
-    vids:(typeof PENDING_VID!=='undefined'&&PENDING_VID)?PENDING_VID.slice():[]};
+    vids:(typeof PENDING_VID!=='undefined'&&PENDING_VID)?PENDING_VID.slice():[],
+    files:(typeof PENDING_FILE!=='undefined'&&PENDING_FILE)?PENDING_FILE.slice():[]};
 }
 function saveJDraft(){
   const d=collectJDraft();if(!d)return;
@@ -1154,6 +1182,8 @@ async function restoreJDraft(){
   }catch(e){}
   PENDING_VID=(d.vids||[]).slice();
   renderVidPreview();
+  PENDING_FILE=(d.files||[]).slice();
+  renderFilePreview();
   $('#jForm').classList.remove('hidden');
   $('#jFormToggle').textContent='－ 收起记录表单';
 }
@@ -2185,6 +2215,38 @@ function activeVision(atts){
 /* ===== 附件处理引擎：图片压缩 / 视频抽帧 / 表格解析 ===== */
 let PENDING=[], RENDERED_ATT_IDX=[]; // 待发送附件 [{kind,name,dataUrl|text,frames}]
 let PENDING_VID=[]; // 成长历程待保存的视频佐证元数据 {id,name,size,dur,cover}
+let PENDING_FILE=[]; // 成长历程待保存的通用文件佐证 {id,name,size,type}
+// 根据文件扩展名给出图标与颜色（覆盖 PDF/Office/CAD/压缩包/文本等）
+function fileIcon(name){
+  const ext=(name||'').split('.').pop().toLowerCase();
+  const map={pdf:['📕','#fce8e6'],doc:['📘','#e8f0ff'],docx:['📘','#e8f0ff'],ppt:['📙','#fff0e3'],pptx:['📙','#fff0e3'],xls:['📗','#e7f5ea'],xlsx:['📗','#e7f5ea'],csv:['📗','#e7f5ea'],dwg:['📐','#eef0ff'],dxf:['📐','#eef0ff'],zip:['🗜️','#f0eef8'],rar:['🗜️','#f0eef8'],'7z':['🗜️','#f0eef8'],txt:['📄','#eef2f5'],md:['📄','#eef2f5']};
+  return map[ext]||['📎','#eef2f5'];
+}
+function fmtSize(n){n=n||0;return n<1048576?Math.max(1,Math.round(n/1024))+'KB':(n/1048576).toFixed(1)+'MB';}
+function renderFilePreview(){
+  const box=$('#jFilePreview');if(!box)return;
+  if(!PENDING_FILE.length){box.innerHTML='';return;}
+  box.innerHTML=PENDING_FILE.map((f,i)=>{const[ico,bg]=fileIcon(f.name);return `<div class="jfile-chip"><span class="jfile-ico" style="background:${bg}">${ico}</span><span class="jfile-name">${esc(f.name.slice(0,20))}<small>${fmtSize(f.size)}</small></span><button type="button" data-jfrm="${i}" title="移除">×</button></div>`;}).join('');
+  $$('[data-jfrm]',box).forEach(b=>b.onclick=()=>{
+    const f=PENDING_FILE.splice(+b.dataset.jfrm,1)[0];
+    if(f)vdbDel(f.id).catch(()=>{});
+    renderFilePreview();scheduleJDraft();
+  });
+}
+// 打开通用文件：从 IndexedDB 取 Blob，用浏览器/系统方式打开或下载
+async function openGrowthFile(id,name){
+  try{
+    const blob=await vdbGet(id);
+    if(!blob){toast('文件数据未找到（可能清理过浏览器数据）');return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=name||(PENDING_FILE.find(f=>f.id===id)||{}).name||'佐证文件';
+    // PDF 等可在新标签预览的类型优先预览
+    if(blob.type==='application/pdf'||/^(image|text)\//.test(blob.type)){window.open(url,'_blank');}
+    else{a.click();}
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){toast('打开失败：'+e.message);}
+}
 function renderVidPreview(){
   const box=$('#jVidPreview');if(!box)return;
   if(!PENDING_VID.length){box.innerHTML='';return;}
@@ -2504,7 +2566,7 @@ function bindPage(page){
       const draft=S.draftJourney;
       if(draft&&!jDraftEmpty(draft)){
         bar.style.display='flex';
-        bar.innerHTML=`<span class="db-txt">检测到上次没保存完的记录「${esc((draft.title||'无标题').slice(0,20))}」<small>${fmtHistTime(draft.savedAt)} 填写 · 含 ${(draft.imgNames||[]).length} 张照片 ${(draft.vids||[]).length} 个视频</small></span><div class="db-ops"><button class="btn primary sm" id="draftResume">继续提交</button><button class="btn ghost sm" id="draftDiscard">放弃</button></div>`;
+        bar.innerHTML=`<span class="db-txt">检测到上次没保存完的记录「${esc((draft.title||'无标题').slice(0,20))}」<small>${fmtHistTime(draft.savedAt)} 填写 · 含 ${(draft.imgNames||[]).length} 张照片 ${(draft.vids||[]).length} 个视频 ${(draft.files||[]).length} 个文件</small></span><div class="db-ops"><button class="btn primary sm" id="draftResume">继续提交</button><button class="btn ghost sm" id="draftDiscard">放弃</button></div>`;
         $('#draftResume').onclick=()=>{restoreJDraft();bar.style.display='none';toast('已恢复上次填写的内容，确认后点「保存这笔成长」');};
         $('#draftDiscard').onclick=()=>{clearJDraft();bar.style.display='none';toast('已放弃上次的草稿');};
       }else bar.style.display='none';
@@ -2527,6 +2589,22 @@ function bindPage(page){
       });
       e.target.value='';
     };
+    // 通用文件佐证：选中即存 IndexedDB（PDF/Word/PPT/CAD 等任意格式）
+    const fileInput=$('#jFiles');
+    if(fileInput) fileInput.onchange=e=>{
+      const fs=[...(e.target.files||[])];
+      if(!fs.length)return;
+      toast('正在保存 '+fs.length+' 个文件…');
+      let done=0;
+      fs.forEach(f=>{
+        const id='f'+Date.now()+Math.random().toString(36).slice(2,7);
+        vdbPut(id,f).then(()=>{
+          PENDING_FILE.push({id,name:f.name,size:f.size,type:f.type});
+          if(++done===fs.length){renderFilePreview();toast('文件已就绪，记得保存这笔成长');scheduleJDraft();}
+        }).catch(err=>{toast('文件保存失败：'+err.message);});
+      });
+      e.target.value='';
+    };
     $('#jAdd').onclick=()=>{
       const title=$('#jTitle').value.trim();
       if(!title){toast('请填写标题');return;}
@@ -2535,19 +2613,20 @@ function bindPage(page){
       const files=[...($('#jImgs').files||[])];
       const finish=(imgs)=>{
         const editId=$('#jAdd').dataset.edit;
-        const newVids=PENDING_VID.slice();
+        const newVids=PENDING_VID.slice(),newFiles=PENDING_FILE.slice();
         if(editId){
           const m=S.milestones.find(x=>x.id===editId);
-          if(m)Object.assign(m,{date,term:termOf(date),type:$('#jType').value,title,desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),skills,imgs:imgs.length?imgs:m.imgs,videos:newVids.length?[...(m.videos||[]),...newVids]:m.videos});
+          if(m)Object.assign(m,{date,term:termOf(date),type:$('#jType').value,title,desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),skills,imgs:imgs.length?imgs:m.imgs,videos:newVids.length?[...(m.videos||[]),...newVids]:m.videos,files:newFiles.length?[...(m.files||[]),...newFiles]:m.files});
           delete $('#jAdd').dataset.edit;
         }else{
-          S.milestones.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,5),date,term:termOf(date),type:$('#jType').value,title,desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),skills,imgs,videos:newVids,created:todayKey()});
+          S.milestones.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,5),date,term:termOf(date),type:$('#jType').value,title,desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),skills,imgs,videos:newVids,files:newFiles,created:todayKey()});
         }
         logAct('milestone','记录1笔成长历程'+(editId?'（更新）':''));
         clearJDraft();
         save();
         ['#jTitle','#jDesc','#jResult','#jLink'].forEach(s=>$(s).value='');$('#jImgs').value='';
         PENDING_VID=[];renderVidPreview();
+        PENDING_FILE=[];renderFilePreview();
         $$('#jSkills button').forEach(b=>b.classList.remove('on'));
         render('journey');toast(editId?'已更新':'已记入你的成长历程');
       };
