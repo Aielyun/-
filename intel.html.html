@@ -1,0 +1,3103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#123b34">
+<title>个人成长管理系统</title>
+<style>
+:root{
+  --bg:#f6f4ee;
+  --surface:#ffffff;
+  --surface-2:#fbfaf6;
+  --ink:#1d2b28;
+  --ink-2:#4b5f5a;
+  --ink-3:#849490;
+  --line:#e7e3d8;
+  --brand:#123b34;
+  --brand-2:#1c5b50;
+  --brand-soft:#e6f0ec;
+  --accent:#b8892b;
+  --accent-soft:#f5ecd8;
+  --ok:#2f8f6b;
+  --shadow:0 1px 2px rgba(18,59,52,.04),0 8px 28px rgba(18,59,52,.06);
+  --shadow-sm:0 1px 3px rgba(18,59,52,.07);
+  --r:16px;
+  --r-sm:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-size:15px;
+}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand-2)}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:236px;flex:0 0 236px;background:var(--brand);color:#eaf2ef;
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+  padding:22px 14px;overflow-y:auto;z-index:20;
+}
+.brand{padding:6px 10px 20px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px}
+.brand-mark{display:flex;align-items:center;gap:10px}
+.brand-mark .logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.brand-mark .logo svg{width:20px;height:20px}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:.3px;line-height:1.25}
+.brand-sub{font-size:11px;color:#9db9b1;margin-top:2px;letter-spacing:.2px}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
+  color:#c4d6d0;font-size:13.5px;font-weight:500;border:none;background:transparent;
+  text-align:left;width:100%;transition:.18s;
+}
+.nav-item svg{width:18px;height:18px;flex:0 0 auto;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:var(--brand-2);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav-item.active svg{opacity:1}
+.side-foot{padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#8faeA6;line-height:1.5}
+.side-foot b{color:#cfe0da}
+
+.main{flex:1;min-width:0;padding:30px 38px 60px;max-width:1180px;margin:0 auto;width:100%}
+
+/* ---------- Top ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h1{font-size:25px;margin:0 0 4px;letter-spacing:-.4px;font-weight:750}
+.topbar p{margin:0;color:var(--ink-2);font-size:13.5px}
+.top-date{font-size:12px;color:var(--ink-3);text-align:right;line-height:1.5}
+.top-date b{display:block;color:var(--ink-2);font-size:13px;font-weight:600}
+
+.menu-btn{display:none;background:var(--brand);border:0;color:#fff;border-radius:9px;padding:8px;position:fixed;left:14px;top:14px;z-index:30}
+.menu-btn svg{width:22px;height:22px}
+.overlay{display:none}
+
+/* ---------- Cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
+.card.pad-sm{padding:18px 20px}
+.card h2{font-size:16px;margin:0 0 2px;font-weight:700;display:flex;align-items:center;gap:9px}
+.card h2 svg{width:18px;height:18px;color:var(--brand-2)}
+.card .sub{font-size:12.5px;color:var(--ink-3);margin:0 0 16px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+
+/* ---------- Hero (dashboard) ---------- */
+.hero{
+  background:linear-gradient(135deg,#123b34 0%,#1c5b50 100%);
+  color:#fff;border-radius:20px;padding:28px 30px;position:relative;overflow:hidden;
+  box-shadow:0 12px 34px rgba(18,59,52,.18);margin-bottom:20px;
+}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.05)}
+.hero::before{content:"";position:absolute;right:60px;bottom:-110px;width:180px;height:180px;border-radius:50%;background:rgba(184,137,43,.15)}
+.hero .eyebrow{font-size:11.5px;letter-spacing:2px;color:#a9c9c0;text-transform:uppercase;font-weight:600}
+.hero h2{font-size:23px;margin:8px 0 8px;font-weight:750;letter-spacing:-.3px;line-height:1.35}
+.hero .motto{font-size:14px;color:#d8e8e2}
+.hero .motto b{color:#f0d9a4;font-weight:600}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.hero-tag{font-size:11.5px;padding:5px 11px;border-radius:100px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14)}
+
+/* ---------- Stat grid ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.stat .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat .ic svg{width:18px;height:18px}
+.stat .num{font-size:26px;font-weight:750;line-height:1;letter-spacing:-1px}
+.stat .num small{font-size:13px;font-weight:600;color:var(--ink-3);margin-left:2px}
+.stat .lbl{font-size:12px;color:var(--ink-3);margin-top:7px}
+.ic.g{background:var(--brand-soft);color:var(--brand-2)}
+.ic.a{background:var(--accent-soft);color:var(--accent)}
+.ic.o{background:#e7f1ec;color:var(--ok)}
+.ic.b{background:#e9eef5;color:#3f628f}
+
+/* ---------- Progress ring ---------- */
+.ring-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ring{position:relative;width:112px;height:112px;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:var(--line);stroke-width:9}
+.ring .bar{fill:none;stroke:var(--brand-2);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .7s ease}
+.ring .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .txt b{font-size:24px;font-weight:750;line-height:1}
+.ring .txt span{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.ring-info{flex:1;min-width:180px}
+.ring-info h3{margin:0 0 6px;font-size:15px}
+.ring-info p{margin:0 0 12px;font-size:12.5px;color:var(--ink-2)}
+.barline{height:8px;border-radius:100px;background:var(--line);overflow:hidden;margin:6px 0 14px}
+.barline > i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--accent));border-radius:100px;transition:width .6s ease}
+
+/* ---------- Task list ---------- */
+.task-list{display:flex;flex-direction:column;gap:1px}
+.task{display:flex;align-items:flex-start;gap:11px;padding:10px 8px;border-radius:9px;transition:.15s}
+.task:hover{background:var(--surface-2)}
+.task input[type=checkbox],.chk{
+  appearance:none;width:19px;height:19px;border:1.6px solid #bcc9c4;border-radius:6px;
+  flex:0 0 auto;margin-top:2px;position:relative;cursor:pointer;transition:.15s;background:#fff;
+}
+.task input[type=checkbox]:checked,.chk.on{background:var(--brand-2);border-color:var(--brand-2)}
+.task input[type=checkbox]:checked::after,.chk.on::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.task label{flex:1;font-size:13.5px;cursor:pointer;line-height:1.5}
+.task.done label{color:var(--ink-3);text-decoration:line-through;text-decoration-color:#c8d2ce}
+.task .tag{font-size:10.5px;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:100px;white-space:nowrap;margin-top:1px}
+
+/* ---------- Phase / timeline ---------- */
+.phase{display:grid;grid-template-columns:118px 1fr;gap:18px;padding:18px 0;border-bottom:1px dashed var(--line)}
+.phase:last-child{border-bottom:0}
+.phase-head .yr{font-size:13px;font-weight:700;color:var(--brand-2);background:var(--brand-soft);display:inline-block;padding:3px 10px;border-radius:100px}
+.phase-head .core{font-size:11px;color:var(--ink-3);margin-top:8px;line-height:1.4}
+.phase-body h4{margin:0 0 8px;font-size:13.5px}
+.phase-progress{font-size:11px;color:var(--ink-3);margin-top:8px}
+
+/* ---------- Pillars / tabs ---------- */
+.tabs{display:flex;gap:6px;background:var(--surface-2);border:1px solid var(--line);padding:4px;border-radius:11px;margin-bottom:16px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:8px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;font-weight:600;transition:.15s}
+.tab.active{background:var(--brand);color:#fff;box-shadow:var(--shadow-sm)}
+
+/* ---------- Ability cards ---------- */
+.ability-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ability{border:1px solid var(--line);border-radius:var(--r-sm);padding:15px 16px;background:var(--surface-2)}
+.ability .n{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px}
+.ability h4{margin:4px 0 6px;font-size:14px}
+.ability p{margin:0;font-size:12px;color:var(--ink-2)}
+
+/* PREP */
+.prep-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+.prep{border-radius:var(--r-sm);padding:14px;text-align:center;border:1px solid var(--line)}
+.prep .L{font-size:22px;font-weight:800;color:var(--brand-2);line-height:1}
+.prep .t{font-size:12px;font-weight:700;margin:6px 0 4px}
+.prep .d{font-size:11px;color:var(--ink-3);line-height:1.4}
+
+/* milestone */
+.milestones{display:flex;flex-direction:column;gap:0;position:relative;padding-left:6px}
+.ms{display:flex;gap:14px;padding:11px 0;position:relative}
+.ms::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
+.ms:first-child::before{top:20px}
+.ms:last-child::before{bottom:calc(100% - 20px)}
+.ms .dot{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--brand-2);flex:0 0 auto;margin-top:3px;position:relative;z-index:1}
+.ms .when{font-size:11px;font-weight:700;color:var(--accent);width:52px;flex:0 0 auto;margin-top:2px}
+.ms .what{font-size:13px;color:var(--ink)}
+
+/* ---------- Check-in ---------- */
+.checkin-box{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:650;font-size:13px;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.btn svg{width:16px;height:16px}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.ghost{background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--brand-2);color:var(--brand-2)}
+.btn.sm{padding:7px 12px;font-size:12px}
+.btn.danger{background:#f8ecea;color:#b1473c}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.heat{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+.heat i{width:14px;height:14px;border-radius:4px;background:var(--line);display:block}
+.heat i.on{background:var(--brand-2)}
+.heat i.today{outline:2px solid var(--accent);outline-offset:1px}
+
+/* input row */
+.input-row{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.input-row input,.input-row textarea,.input-row select{
+  flex:1;min-width:140px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--surface-2);outline:none;transition:.15s;
+}
+.input-row input:focus,.input-row textarea:focus,.input-row select:focus{border-color:var(--brand-2);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+.input-row textarea{width:100%;resize:vertical;min-height:70px}
+
+/* record list */
+.records{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding-right:4px}
+.record{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13px;position:relative}
+.record .meta{font-size:10.5px;color:var(--ink-3);margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.record .body{color:var(--ink);white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.record .del{position:absolute;right:8px;top:8px;border:0;background:transparent;color:var(--ink-3);font-size:16px;line-height:1;padding:2px 5px;border-radius:6px}
+.record .del:hover{background:#f8ecea;color:#b1473c}
+.empty{text-align:center;color:var(--ink-3);font-size:12.5px;padding:22px 10px;border:1px dashed var(--line);border-radius:10px}
+
+/* asset cards */
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.asset-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--surface-2)}
+.asset-card .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.asset-card .h b{font-size:13.5px}
+.asset-card .h .cnt{font-size:11px;color:var(--accent);font-weight:700}
+.asset-card .desc{font-size:11px;color:var(--ink-3);margin-bottom:10px;line-height:1.45}
+.asset-card .mini{font-size:11.5px;padding:7px 9px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px}
+.asset-card .mini span{flex:1;word-break:break-word}
+.asset-card .mini button{border:0;background:transparent;color:var(--ink-3);font-size:14px;line-height:1;padding:0 2px}
+.asset-card .mini button:hover{color:#b1473c}
+.asset-add{display:flex;gap:6px;margin-top:8px}
+.asset-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;outline:none;font-size:12px}
+.asset-add input:focus{border-color:var(--brand-2)}
+.asset-add button{border:0;background:var(--brand);color:#fff;border-radius:8px;padding:0 12px;font-size:16px;line-height:1}
+
+/* table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:440px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-size:11px;color:var(--ink-3);font-weight:700;letter-spacing:.3px}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:var(--brand-2)}
+
+/* career stage */
+.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.stage .top{padding:14px 15px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+.stage:nth-child(2) .top{background:linear-gradient(135deg,#1c5b50,#2a7a68)}
+.stage:nth-child(3) .top{background:linear-gradient(135deg,#8a6a22,#b8892b)}
+.stage .age{font-size:12px;opacity:.85}
+.stage .top b{font-size:15px;display:block;margin-top:2px}
+.stage ul{margin:0;padding:12px 15px 14px 30px;font-size:12px;color:var(--ink-2)}
+.stage li{margin-bottom:5px}
+
+/* note callout */
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 15px;border-radius:0 10px 10px 0;font-size:12.5px;color:#6b5520;line-height:1.6;margin-top:14px}
+
+/* two-col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+/* data actions */
+.data-actions{display:flex;gap:10px;flex-wrap:wrap}
+.note-box{font-size:12px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:13px 15px;line-height:1.7}
+.note-box b{color:var(--brand-2)}
+
+/* toast */
+/* ---------- AI assistant ---------- */
+.ai-wrap{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}
+.ai-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ai-mode{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:100px;padding:6px 12px}
+.ai-mode .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.ai-mode.api .dot{background:var(--accent)}
+.ai-msgs{flex:1;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:86%;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.avatar{width:32px;height:32px;border-radius:9px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--brand);color:#fff}
+.avatar.me{background:var(--accent)}
+.avatar svg{width:17px;height:17px}
+.bubble{padding:11px 14px;border-radius:13px;font-size:13.5px;line-height:1.65;background:var(--surface-2);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.msg.me .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bubble b{color:var(--brand-2)}
+.msg.me .bubble b{color:#f0d9a4}
+.typing{display:inline-flex;gap:4px;align-items:center;height:18px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.ai-quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.qchip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:100px;padding:7px 13px;font-size:12px;transition:.15s}
+.qchip:hover{border-color:var(--brand-2);color:var(--brand-2);background:#fff}
+/* AI 选择式提问：回答下方的可点击选项 */
+.msg-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.msg-choice{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--brand-2);background:var(--brand-soft);color:var(--brand);border-radius:100px;padding:7px 12px;font-size:11.5px;cursor:pointer;transition:.15s;max-width:100%;text-align:left}
+.msg-choice:hover{background:var(--brand);color:#fff;transform:translateY(-1px)}
+.msg-choice::before{content:'›';font-weight:700;font-size:14px;line-height:1}
+.guide-hint{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);margin:12px 0 0}
+.guide-hint b{color:var(--brand-2);cursor:pointer}
+.guide-hint b:hover{text-decoration:underline}
+.ai-inputbar{display:flex;gap:9px;align-items:flex-end;margin-top:12px}
+.ai-inputbar textarea{flex:1;min-height:46px;max-height:140px;resize:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);outline:none;transition:.15s;line-height:1.5}
+.ai-inputbar textarea:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px var(--brand-soft)}
+.send{width:46px;height:46px;border-radius:12px;border:0;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:.15s}
+.send:hover{background:var(--brand-2)}.send:disabled{opacity:.5}
+.send svg{width:20px;height:20px}
+.ai-foot{font-size:11px;color:var(--ink-3);text-align:center;margin-top:8px}
+/* AI 工具箱 */
+.ai-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.ai-tool{flex:1;min-width:110px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:11px 8px;cursor:pointer;transition:.15s;text-align:center;color:var(--ink-2)}
+.ai-tool:hover{border-color:var(--brand-2);background:#fff;transform:translateY(-1px)}
+.ai-tool .tic{display:block;font-size:20px;margin-bottom:4px}
+.ai-tool .ttl{display:block;font-size:12px;font-weight:600}
+.ai-tool .tds{display:block;font-size:10px;color:var(--ink-3);margin-top:2px}
+.attach-chip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);border-radius:100px;padding:5px 10px;font-size:11.5px;margin:4px 5px 0 0;max-width:100%}
+.attach-chip img{width:26px;height:26px;object-fit:cover;border-radius:5px}
+.attach-chip .rm{cursor:pointer;font-weight:700;color:var(--ink-3);margin-left:2px}
+.attach-chip .rm:hover{color:#c0563f}
+.attach-bar{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px;min-height:0}
+.msg .bubble .att-list{margin-top:8px}
+.msg .bubble .att-thumb{display:inline-block;max-width:100%;border-radius:8px;margin-top:6px;overflow:hidden}
+.msg .bubble .att-thumb img{max-width:220px;max-height:160px;display:block;border-radius:8px}
+.msg .bubble .att-file{font-size:11px;color:var(--ink-3);background:rgba(127,127,127,.12);border-radius:6px;padding:4px 9px;display:inline-block;margin-top:5px}
+.msg.me .bubble .att-file{color:#eaf3f0;background:rgba(255,255,255,.15)}
+.tool-hint{font-size:11px;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:8px 11px;margin-bottom:10px;line-height:1.6}
+.markdown-out{font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cfg-grid label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:5px;font-weight:600}
+.cfg-grid input,.cfg-grid select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--surface-2);outline:none}
+.cfg-grid input:focus,.cfg-grid select:focus{border-color:var(--brand-2)}
+.cfg-full{grid-column:1/-1}
+.msg-via{margin-top:8px;font-size:11px;color:var(--brand-2);opacity:.85;font-weight:600}
+.key-section{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.key-section.vision{border-color:#c9e2d8;background:linear-gradient(135deg,rgba(28,91,80,.06),rgba(18,59,52,.03))}
+.key-sec-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.key-sec-head>div{flex:1;min-width:0}
+.key-sec-head b{display:block;font-size:14px;color:var(--ink)}
+.key-sec-head small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.4}
+.ks-icon{width:36px;height:36px;flex:0 0 auto;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#eef2f5}
+.ks-icon.text{background:#e8f0ff}
+.ks-icon.vision{background:#dff0e9}
+.key-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;background:#eceff2;color:#8a9691;white-space:nowrap}
+.key-badge.on{background:#dff0e9;color:#1c5b50}
+.key-more{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 16px;background:var(--surface)}
+.key-more summary{cursor:pointer;padding:13px 0;font-size:13px;font-weight:600;color:var(--ink-2);list-style:none}
+.key-more summary::-webkit-details-marker{display:none}
+.key-more summary::before{content:'▸ ';color:var(--brand-2)}
+.key-more[open] summary::before{content:'▾ '}
+.key-more .key-section{border:none;background:transparent;padding:6px 0 14px;border-top:1px solid var(--line)}
+@media(max-width:720px){.ai-wrap{height:auto;min-height:0}.ai-msgs{height:58vh}.cfg-grid{grid-template-columns:1fr}.msg{max-width:92%}.key-sec-head{flex-wrap:wrap}.key-badge{margin-left:47px}}
+/* AI 历史对话抽屉 */
+.hist-mask{position:fixed;inset:0;background:rgba(15,25,22,.45);z-index:90;display:flex;justify-content:flex-end}
+.hist-mask.hidden{display:none}
+.hist-panel{width:min(430px,94vw);height:100%;background:var(--surface);box-shadow:-10px 0 34px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px;padding:18px;animation:histIn .22s ease}
+@keyframes histIn{from{transform:translateX(22px);opacity:.5}to{transform:translateX(0);opacity:1}}
+.hist-head{display:flex;align-items:center;gap:10px}
+.hist-head b{flex:1;font-size:16px;color:var(--ink)}
+.hist-x{border:0;background:transparent;font-size:26px;line-height:1;color:var(--ink-3);cursor:pointer;padding:0 4px}
+.hist-x:hover{color:var(--ink)}
+.hist-search{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);outline:none;font-size:13px}
+.hist-search:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px var(--brand-soft)}
+.hist-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface-2);cursor:pointer;transition:.15s;position:relative}
+.hist-item:hover{border-color:var(--brand-2);background:#fff}
+.hist-item.active{border-color:var(--brand);background:var(--brand-soft)}
+.hist-title{font-size:13px;font-weight:700;color:var(--ink);padding-right:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-sub{font-size:11.5px;color:var(--ink-3);margin-top:5px;line-height:1.5;padding-right:58px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hist-meta{display:flex;gap:10px;font-size:10.5px;color:var(--ink-3);margin-top:7px}
+.hist-ops{position:absolute;top:8px;right:8px;display:flex;gap:1px}
+.hist-op{border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--ink-3);padding:4px 5px;border-radius:6px}
+.hist-op:hover{background:rgba(0,0,0,.06);color:var(--brand-2)}
+.hist-empty{text-align:center;color:var(--ink-3);font-size:12.5px;padding:46px 10px;line-height:1.8}
+.hist-foot{font-size:11px;color:var(--ink-3);text-align:center;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:720px){.hist-panel{width:100vw}}
+
+/* ---------- Growth journey ---------- */
+/* 成长历程草稿恢复条 */
+.draft-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff6df;border:1px solid #ecd9a6;border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.draft-bar .db-txt{flex:1;min-width:170px;font-size:12.5px;color:#7a5c1e;line-height:1.55}
+.draft-bar .db-txt small{color:#a68f55;font-size:11px;display:block;margin-top:2px}
+.draft-bar .db-ops{display:flex;gap:8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.fsearch{flex:1;min-width:180px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--surface-2);outline:none}
+.fsearch:focus{border-color:var(--brand-2)}
+.fsel{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--surface-2);outline:none;font-size:12.5px}
+.ftype{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.ftype button{border:1px solid var(--line);background:var(--surface-2);border-radius:100px;padding:6px 12px;font-size:12px;color:var(--ink-2)}
+.ftype button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-group{margin-bottom:18px}
+.tl-date{font-size:12px;font-weight:700;color:var(--accent);margin:6px 0 8px;position:relative}
+.tl-date::before{content:"";position:absolute;left:-23px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);box-shadow:0 0 0 2px var(--accent-soft)}
+.tl-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:9px;box-shadow:var(--shadow-sm)}
+.tl-item:hover{border-color:var(--brand-2)}
+.tl-item .tl-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.tl-item .tl-title{font-size:14px;font-weight:700}
+.tl-item .tl-badge{font-size:10.5px;padding:3px 9px;border-radius:100px;color:#fff;white-space:nowrap}
+.tl-item .tl-desc{font-size:12.5px;color:var(--ink-2);margin-top:6px;white-space:pre-wrap;line-height:1.6}
+.tl-item .tl-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.tl-item .tl-tag{font-size:10.5px;background:var(--brand-soft);color:var(--brand-2);padding:3px 8px;border-radius:100px}
+.tl-item .tl-result{font-size:11px;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:100px}
+.tl-item .tl-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tl-item .tl-imgs img{width:62px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.tl-videos{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.tl-video{position:relative;width:110px;border-radius:9px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:#0f2b25}
+.tl-video img,.tl-video .tl-video-ph{width:110px;height:66px;object-fit:cover;display:block}
+.tl-video .tl-video-ph{display:flex;align-items:center;justify-content:center;font-size:26px;background:#0f2b25}
+.tl-video .play-badge{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;font-weight:600}
+.tl-video .play-badge::before{content:'▶ ';color:#f0d9a4}
+.tl-video .vname{display:block;font-size:10px;color:var(--ink-2);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface)}
+.jvid-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.jvid-chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:5px 8px 5px 5px;background:var(--surface-2)}
+.jvid-chip img,.jvid-chip .jvid-ph{width:42px;height:32px;object-fit:cover;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#0f2b25}
+.jvid-name{font-size:11.5px;color:var(--ink);line-height:1.3}
+.jvid-name small{display:block;font-size:10px;color:var(--ink-3)}
+.jvid-chip button{border:0;background:transparent;color:var(--ink-3);font-size:15px;cursor:pointer;padding:0 2px}
+/* 成长历程通用文件附件 */
+.jfile-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.jfile-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--surface-2);max-width:100%}
+.jfile-ico{width:36px;height:36px;flex:0 0 auto;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:19px;background:#e8f0ff}
+.jfile-name{font-size:11.5px;color:var(--ink);line-height:1.3;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jfile-name small{display:block;font-size:10px;color:var(--ink-3)}
+.jfile-chip button{border:0;background:transparent;color:var(--ink-3);font-size:15px;cursor:pointer;padding:0 2px}
+.tl-files{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.tl-file{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--surface-2);cursor:pointer;max-width:100%;transition:.15s}
+.tl-file:hover{border-color:var(--brand-2);background:#fff}
+.tl-file .fi{font-size:19px}
+.tl-file .fn{font-size:11.5px;color:var(--ink);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-file .fn small{display:block;font-size:10px;color:var(--ink-3)}
+.pf-files{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.pf-file{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2ebe7;border-radius:8px;padding:5px 10px;font-size:11.5px;color:#1c5b50;background:#f7faf8}
+.vid-overlay{position:fixed;inset:0;background:rgba(8,20,17,.86);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.vid-modal{background:#0f2b25;border-radius:14px;overflow:hidden;max-width:760px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.vid-modal-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:#e8f2ee;font-size:13px;font-weight:600}
+.vid-modal-h button{border:0;background:transparent;color:#b9d4cc;font-size:18px;cursor:pointer}
+.vid-modal video{display:block;width:100%;max-height:70vh;background:#000}
+.vid-modal-f{padding:10px 16px;font-size:11px;color:#9dbdb2;text-align:center}
+.vid-modal-f button{border:0;background:transparent;color:#e8a0a0;font-size:11px;cursor:pointer;text-decoration:underline}
+.tl-item .tl-acts{display:flex;gap:4px}
+.tl-item .tl-acts button{border:0;background:transparent;color:var(--ink-3);font-size:11px;padding:3px 6px;border-radius:6px}
+.tl-item .tl-acts button:hover{background:var(--surface-2);color:var(--brand-2)}
+.gj-empty{text-align:center;color:var(--ink-3);font-size:12.5px;padding:26px;border:1px dashed var(--line);border-radius:12px}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat-strip .s{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;text-align:center}
+.stat-strip .s b{font-size:20px;font-weight:750;color:var(--brand-2);display:block;line-height:1.1}
+.stat-strip .s span{font-size:11px;color:var(--ink-3)}
+.radar-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.radar-wrap svg{flex:0 0 auto}
+.radar-legend{font-size:12px;color:var(--ink-2);line-height:1.8}
+.radar-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.story{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:13px;line-height:1.85;color:var(--ink-2)}
+.story b{color:var(--brand-2)}
+.story .yr{font-weight:700;color:var(--accent)}
+@media(max-width:900px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.tl-item .tl-h{flex-direction:column}}
+
+.ms-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,#123b34,#1c5b50);color:#fff;border-radius:12px;padding:14px 18px;font-size:13px;flex-wrap:wrap}
+.ms-banner b{color:#f0d9a4;font-size:15px}
+.ms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ms-cell{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center}
+.ms-cell b{display:block;font-size:22px;color:var(--brand);line-height:1.2}
+.ms-cell span{display:block;font-size:11px;color:var(--ink-3);margin-top:4px}
+.ms-block{margin-top:18px}
+.ms-title{font-size:12.5px;font-weight:700;color:var(--brand);margin-bottom:10px}
+.ms-title em{font-style:normal;font-size:10px;color:var(--accent);background:var(--accent-soft);border-radius:100px;padding:2px 8px;margin-left:6px}
+.ms-tags{display:flex;gap:8px;flex-wrap:wrap}
+.ms-tags span{background:var(--brand-soft);color:var(--brand);border-radius:100px;padding:6px 12px;font-size:11.5px;font-weight:600}
+.ms-dir{margin:0;padding-left:20px}
+.ms-dir li{font-size:12.5px;color:var(--ink-2);line-height:1.7;margin-bottom:8px}
+.ms-dir li::marker{color:var(--accent);font-weight:700}
+.ar-timeline{max-height:420px;overflow-y:auto;padding-right:6px}
+.ar-day{border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin-bottom:10px;background:var(--surface-2)}
+.ar-dhead{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:6px}
+.ar-dhead b{color:var(--brand)}
+.ar-dhead span{font-size:11px;color:var(--ink-3);background:var(--surface);border-radius:100px;padding:2px 9px}
+.ar-items{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.ar-items span{font-size:10.5px;color:var(--ink-2);background:var(--brand-soft);border-radius:100px;padding:3px 8px}
+.ar-analysis{font-size:11.5px;color:var(--ink-3);line-height:1.6;white-space:pre-wrap}
+@media(max-width:760px){.ms-grid{grid-template-columns:repeat(2,1fr)}}
+.share-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.sm-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.sm-item b{display:block;font-size:12.5px;color:var(--brand);margin-bottom:6px}
+.sm-item span{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.6}
+.privacy-note{font-size:11.5px;color:var(--ink-2);background:var(--brand-soft);border-radius:10px;padding:11px 14px;margin-top:14px;line-height:1.6}
+.privacy-note b{color:var(--brand)}
+@media(max-width:760px){.share-methods{grid-template-columns:1fr}}
+.daily-card{background:linear-gradient(135deg,#123b34,#1c5b50);color:#fff;border-radius:var(--r);padding:22px 24px;margin:18px 0;box-shadow:var(--shadow)}
+.dc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.dc-eyebrow{font-size:11px;letter-spacing:1.5px;color:#9fc4b8;font-weight:600}
+.dc-head h2{font-size:18px;margin:6px 0 0;color:#fff}
+.dc-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:100px;padding:5px 13px;font-size:12px;font-weight:600;white-space:nowrap}
+.dc-body{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px}
+.dc-label{font-size:11px;letter-spacing:1px;color:#9fc4b8;font-weight:600;margin-bottom:12px;text-transform:uppercase}
+.dc-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.dc-ic{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.dc-item b{display:block;font-size:13.5px;font-weight:600;line-height:1.4}
+.dc-item em{display:block;font-size:11px;color:#b9d4cc;font-style:normal;margin-top:1px}
+.dc-empty{font-size:12.5px;color:#cfe0da;background:rgba(255,255,255,.08);border-radius:10px;padding:14px;line-height:1.7}
+.dc-note{font-size:11px;color:#9fc4b8;line-height:1.6;margin-top:6px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px}
+.dc-note b{color:#f0d9a4}
+.dc-analysis{font-size:12.5px;line-height:1.85;color:#eaf3f0;white-space:pre-wrap;background:rgba(255,255,255,.07);border-radius:10px;padding:14px 16px}
+.dc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dc-actions .btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.dc-actions .btn.ghost:hover{background:rgba(255,255,255,.2)}
+@media(max-width:760px){.dc-body{grid-template-columns:1fr;gap:18px}}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:100;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.hidden{display:none !important}
+
+/* ---------- Responsive ---------- */
+@media(max-width:900px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .stage-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .menu-btn{display:block}
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s;box-shadow:4px 0 30px rgba(0,0,0,.2)}
+  .sidebar.open{transform:translateX(0)}
+  .overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:15}
+  .main{padding:66px 16px 50px}
+  .topbar h1{font-size:21px}
+  .hero{padding:22px 20px}
+  .hero h2{font-size:19px}
+  .card{padding:18px 16px}
+  .phase{grid-template-columns:1fr;gap:10px}
+  .ability-grid{grid-template-columns:1fr}
+  .prep-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-btn" id="menuBtn" aria-label="菜单">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+</button>
+<div class="overlay" id="overlay"></div>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <div>
+          <div class="brand-name">个人成长管理系统</div>
+          <div class="brand-sub">PERSONAL GROWTH SYSTEM</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-page="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>总览驾驶舱</button>
+      <button class="nav-item" data-page="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/><path d="M6 8a4 4 0 0 0 0 8M18 8a4 4 0 0 1 0 8"/></svg>我的 AI 助理</button>
+      <button class="nav-item" data-page="journey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>大学成长历程</button>
+      <button class="nav-item" data-page="custom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>定制四年规划</button>
+      <button class="nav-item" data-page="strategy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>战略档案</button>
+      <button class="nav-item" data-page="fouryear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>四年规划</button>
+      <button class="nav-item" data-page="express"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg>表达训练</button>
+      <button class="nav-item" data-page="assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>五大资产</button>
+      <button class="nav-item" data-page="plan90"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>90天计划</button>
+      <button class="nav-item" data-page="career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>职业路线</button>
+      <button class="nav-item" data-page="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>成长档案</button>
+      <button class="nav-item" data-page="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>复盘日志</button>
+      <button class="nav-item" data-page="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>数据管理</button>
+    </nav>
+    <div class="side-foot">
+      <b>只属于你一个人的系统</b><br>数据仅保存在本设备浏览器，不上传、不共享。
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">总览驾驶舱</h1>
+        <p id="pageSub">你的成长，由你自己记录。</p>
+      </div>
+      <div class="top-date">
+        <b id="todayStr"></b>
+        <span id="greeting"></span>
+      </div>
+    </div>
+
+    <div id="pages"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   个人成长管理系统 · 数据全部存于 localStorage（本地私密）
+   ============================================================ */
+const KEY = 'pgs_v1';
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+
+const localKey = (d=new Date())=> `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayKey = ()=> localKey();
+
+const DEFAULT = {
+  tasks4yr:{},
+  plan90:{},
+  weekly:{},
+  checkins:[],
+  viewpoints:[],
+  assets:{academic:[],professional:[],practice:[],expression:[],network:[]},
+  reviews:[],
+  chat:[],          // 旧版单会话（load 时自动迁移到 chats，保留字段仅作兼容）
+  chats:[],         // 历史会话：[{id,title,created,updated,messages:[]}]
+  activeChatId:'',  // 当前正在使用的会话 ID
+  toolMode:'',      // 当前工具模式：ppt/data/math/video，空为普通对话
+  aiConfig:{mode:'local',provider:'deepseek',apiKey:'',baseUrl:'',model:'',route:'auto',keys:{deepseek:{apiKey:'',model:'deepseek-chat'},qwen:{apiKey:'',model:'qwen-vl-max'},openai:{apiKey:'',model:'gpt-4o'},moonshot:{apiKey:'',model:'moonshot-v1-8k'},custom:{apiKey:'',model:'',baseUrl:''}}},
+  milestones:[],   // 成长历程档案：{id,date,term,type,title,desc,result,skills:[],imgs:[dataURL],link,created}
+  portfolio:{name:'',target:'',intro:''},
+  github:{owner:'',repo:'',branch:'main',path:'growth-data.json',token:'',autoPush:false,lastSync:''},
+  activityLog:[],   // 自动活动日志：{ts,date,type,text} 系统记录用户每一个动作，用于自动生成日报
+  dailyArchive:{},  // 每日存档：{'2026-12-05':{date,items,analysis,n,generatedAt}}
+  monthlyReviews:{},// 每月大总结：{'2026-12':{month,stats,highlights,direction,reviewId,generatedAt}}
+  draftJourney:null, // 成长历程未保存草稿：{savedAt,title,date,type,desc,result,link,skills,imgNames,vids}
+  startDate: todayKey()
+};
+
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(KEY); if(!raw) return structuredClone(DEFAULT);
+    const d=JSON.parse(raw);
+    const merged={...structuredClone(DEFAULT),...d, assets:{...DEFAULT.assets,...(d.assets||{})}};
+    merged.aiConfig=normalizeAIConfig(merged.aiConfig);
+    return migrateChats(merged,d);
+  }catch(e){ return structuredClone(DEFAULT); }
+}
+// 兼容旧版单 Key 配置 → 新版多 Key 结构；旧 Key 自动落到对应服务商槽位
+function normalizeAIConfig(c){
+  const def=structuredClone(DEFAULT.aiConfig);
+  c=c||{};
+  const out={...def,...c};
+  out.keys={...def.keys};
+  Object.keys(def.keys).forEach(pid=>{ out.keys[pid]={...def.keys[pid],...(c.keys&&c.keys[pid]||{})}; });
+  // 旧版：单 apiKey 在顶层。迁移到旧 provider 对应槽位（不覆盖已填的新槽位）
+  if(c.apiKey && c.apiKey.trim()){
+    const pid=c.provider&&out.keys[c.provider]?c.provider:'deepseek';
+    if(!out.keys[pid].apiKey) out.keys[pid].apiKey=c.apiKey.trim();
+    if(c.model && c.model.trim() && !out.keys[pid].model) out.keys[pid].model=c.model.trim();
+  }
+  out.route=out.route||'auto';
+  return out;
+}
+
+/* ---------- AI 对话历史：多会话管理 ---------- */
+// 旧版只有单条 chat 数组，导入/拉取/启动时统一迁移为多会话，不丢历史
+function migrateChats(target,src){
+  if(!Array.isArray(target.chats)) target.chats=[];
+  const old=(src&&Array.isArray(src.chat))?src.chat:null;
+  if(old&&old.length&&!target.chats.length){
+    const first=old.find(m=>m&&m.role==='user');
+    const title=((first&&first.content)||'我的旧对话').replace(/\s+/g,' ').slice(0,18);
+    target.chats=[{id:'c'+Date.now().toString(36),title,created:target.startDate||todayKey(),updated:Date.now(),messages:old}];
+    target.activeChatId=target.chats[0].id;
+  }
+  if(!target.activeChatId&&target.chats.length) target.activeChatId=target.chats[0].id;
+  delete target.chat;
+  return target;
+}
+const TOOL_ICON={ppt:'📊',data:'📈',math:'🧮',video:'🎬'};
+function newChatId(){ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function curChat(){
+  if(!Array.isArray(S.chats)) S.chats=[];
+  let c=S.chats.find(x=>x.id===S.activeChatId);
+  if(!c){
+    c={id:newChatId(),title:'新对话',created:todayKey(),updated:Date.now(),messages:[]};
+    S.chats.unshift(c); S.activeChatId=c.id;
+  }
+  return c;
+}
+function chatMsgs(){ return curChat().messages; }
+function touchChat(autoTitle){
+  const c=curChat(); c.updated=Date.now();
+  if(autoTitle&&(!c.title||c.title==='新对话')){
+    const u=(c.messages||[]).find(m=>m.role==='user');
+    let t=((u&&u.content)||'新对话').replace(/\s+/g,' ').replace(/（附.*?）/g,'').slice(0,18)||'新对话';
+    if(S.toolMode&&TOOL_ICON[S.toolMode]) t=TOOL_ICON[S.toolMode]+' '+t;
+    c.title=t;
+  }
+  return c;
+}
+function newChat(){
+  const c={id:newChatId(),title:'新对话',created:todayKey(),updated:Date.now(),messages:[]};
+  if(!Array.isArray(S.chats)) S.chats=[];
+  S.chats.unshift(c); S.activeChatId=c.id; save();
+  return c;
+}
+function switchChat(id){
+  if((S.chats||[]).some(c=>c.id===id)){ S.activeChatId=id; save(); }
+}
+let _saveTimer=null;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('保存失败：浏览器存储不可用');}
+  // 自动上传：防抖 3 秒，避免频繁写 GitHub
+  if(S.github&&S.github.autoPush&&ghReady()){
+    clearTimeout(_saveTimer);
+    _saveTimer=setTimeout(()=>{ghWrite().catch(()=>{});},3000);
+  }
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1900); }
+
+/* ---------- content registry ---------- */
+const FOUR_YEAR = [
+  {key:'大一',core:'建立基础，找到自己的优势\n从被动完成任务转向主动学习',tasks:[
+    '完成国际经济与贸易专业转换','争取进入专业前15%','通过英语四级，启动六级准备',
+    '学会Excel、数据整理和基础分析','在老师的项目中主动承担一项独立任务','每月至少进行一次公开表达训练'
+  ]},
+  {key:'大二',core:'建立专业优势，形成个人成果\n从参与者转变为有独立贡献的项目成员',tasks:[
+    '深入学习国际贸易实务和经济学','争取六级通过','参加有实际价值的专业竞赛',
+    '独立完成一份国际市场调研报告','尝试第一段专业实习','进行项目展示和汇报'
+  ]},
+  {key:'大三',core:'建立职业竞争力，明确主攻方向\n从有潜力的学生转变为能独立工作的准职业人才',tasks:[
+    '争取高质量外贸或跨境电商实习','形成一项有深度的专业作品','系统了解国考和福建省考',
+    '参加模拟面试、商务汇报和专业答辩','对比两条职业道路的真实发展前景'
+  ]},
+  {key:'大四',core:'集中突破，实现职业转化\n从大学生转变为具备职业竞争力的求职者或考生',tasks:[
+    '根据最终选择集中备考或求职','完成高质量毕业论文','建立完整的个人作品和项目档案','争取进入理想单位或获得满意职业机会'
+  ]}
+];
+const PLAN90 = [
+  {key:'英语',task:'完成四级考试准备'},{key:'学业',task:'了解转专业后的培养方案和奖学金规则'},
+  {key:'专业',task:'熟悉国际贸易基础知识'},{key:'表达',task:'每周进行一次观点表达训练'},
+  {key:'经历',task:'梳理现有竞赛和学生组织成果'}
+];
+const WEEKLY = ['3—5次英语学习','2—3次专业知识学习','1次表达训练','1次项目或职业探索','1次周复盘'];
+const ABILITIES = [
+  {n:'01',t:'思考表达',d:'把想法整理成有逻辑的观点。每天尝试回答一个问题，写下自己的观点和理由。'},
+  {n:'02',t:'沟通表达',d:'向老师、同学、同事清楚表达需求与建议。每周至少主动提出一次建议。'},
+  {n:'03',t:'公众表达',d:'在会议、汇报、答辩中展现能力。每月进行一次3—5分钟的主题表达。'},
+  {n:'04',t:'专业表达',d:'用数据、报告和专业判断说服别人。每学期完成至少一份独立负责的专业报告。'}
+];
+const MILESTONES = [
+  {w:'1个月',t:'在小组讨论中主动发表观点'},{w:'3个月',t:'能够独立进行3分钟汇报'},
+  {w:'6个月',t:'能够独立介绍自己的项目成果'},{w:'1年',t:'完成一次正式的竞赛或课堂展示'},
+  {w:'2年',t:'能够进行专业主题演讲和面试'},{w:'3—4年',t:'自信地参与商务交流或正式答辩'}
+];
+const ASSETS = [
+  {k:'academic',t:'学业资产',d:'GPA、专业排名、奖学金、英语成绩',ic:'academic'},
+  {k:'professional',t:'专业资产',d:'国贸知识、商务英语、Excel、数据分析、市场研究',ic:'professional'},
+  {k:'practice',t:'实践资产',d:'竞赛、科研、学生组织、企业实习、项目成果',ic:'practice'},
+  {k:'expression',t:'表达资产',d:'汇报视频、演讲记录、调研报告、商务邮件、项目展示',ic:'expression'},
+  {k:'network',t:'人际资产',d:'老师指导、同学合作、行业前辈的经验交流',ic:'network'}
+];
+const STAGES = [
+  {age:'22—24岁',t:'建立职业起点',goal:'找到适合自己的发展平台',list:['形成扎实的专业能力','积累真实的工作经验','学会独立承担任务','建立职业信誉']},
+  {age:'25—27岁',t:'形成专业优势',goal:'从普通执行者成长为专业骨干',list:['在一个细分领域持续深耕','独立解决复杂问题','具备项目管理和跨部门沟通能力','形成自己的专业判断']},
+  {age:'28—30岁',t:'形成行业影响力',goal:'成为别人认可的专业人才',list:['负责重要项目','对行业问题有自己的见解','指导新人、协调团队','形成稳定的专业口碑']}
+];
+const COMPARE = [
+  ['国际贸易知识','核心专业能力','相关岗位知识基础'],['英语能力','国际商务交流','部分涉外岗位优势'],
+  ['数据分析','市场分析、业务决策','行测、经济数据分析'],['政策研究','贸易政策、国际市场','政策理解、综合分析'],
+  ['写作表达','商务报告、邮件','申论、公文'],['组织协调','商务项目管理','行政管理']
+];
+
+/* ---------- 定制四年规划（基于三大诊断） ---------- */
+const DIAG = [
+  {q:'学业位置',a:'暂不清楚',icon:'g',point:'先诊断，再定目标',detail:'不要盲目喊「专业前15%」。第一个月先做一次学业基线诊断：拿到大一上成绩单、算清绩点、查清转专业后培养方案与奖学金评定细则。没有基线的目标只是愿望。'},
+  {q:'英语基础',a:'基础偏弱',icon:'a',point:'前置加量，抓住寒假窗口',detail:'英语是你近期最大的风险点，也是奖学金综测与未来自贸/公考的共同门槛。要比常规节奏更早、更多地投入，把大一寒假当成四级攻坚的关键窗口。'},
+  {q:'职业倾向',a:'两者并行',icon:'o',point:'底座共用，大三再分流',detail:'现在不必二选一。大一大二集中建「共同底座」（英语、国贸、数据、写作、政策理解、表达），大三通过实习和备考体验做方向测试，再定主攻。'}
+];
+const CUSTOM_PLAN = [
+  {key:'大一',term:'下学期 + 暑假',theme:'诊断筑基期',color:'#2f8f6b',
+   focus:'把「不确定」变成「确定」，建立共同底座',
+   items:[
+     ['学业·奖学金','完成学业基线诊断：拿到大一上成绩、算绩点、摸清排名；精读转专业培养方案与奖学金/综测评定细则。目标先定「稳住中上」，据基线再上调。'],
+     ['英语（重点）','寒假为四级攻坚窗口：每天词汇+精听，开学后系统刷真题。基础偏弱就接受「笨办法」——高频重复，目标大一下学期通过四级。'],
+     ['专业','完成专业转换；补国际经济与贸易基础（国际贸易原理、实务流程）；学好Excel与数据整理。'],
+     ['实践','继续跟老师团队学习，争取从「参与」转向「独立承担一小块」；用好学生就业创业促进会与大创项目两个已有平台。'],
+     ['表达','每月1次3分钟主题表达；在团队里主动做一次总结汇报（内向者从「有准备的发言」开始）。'],
+     ['双线','轻量探索：了解外贸岗位日常、翻看国考/福建省考职位表，只看不做决定。'],
+     ['暑假','启动第一段实习——哪怕是小公司外贸助理/跟单见习，重点是「真实职场初体验」。']
+   ]},
+  {key:'大二',term:'完整学年',theme:'优势成型期',color:'#1c5b50',
+   focus:'在共同底座上形成第一批个人成果',
+   items:[
+     ['学业·奖学金','依据大一基线冲刺更高排名，稳定拿奖学金；综测加分项（竞赛、项目、证书）系统补齐。'],
+     ['英语','通过六级；开始商务英语/外贸函电的积累。英语从「过关」转向「能用」。'],
+     ['专业','深入国际贸易实务、经济学；独立完成一份国际市场调研报告。'],
+     ['实践','参加1—2个有实际价值的专业竞赛；争取第二段质量更高的实习。'],
+     ['表达','每学期一份独立负责的专业报告并做汇报；争取一次竞赛展示。'],
+     ['双线','继续双线：外贸实习中感受行业节奏；系统了解行测/申论，接触公考备考节奏。'],
+     ['暑假','实习升级：争取外贸/跨境电商对口岗位，或政府机关/事业单位见习。']
+   ]},
+  {key:'大三',term:'完整学年',theme:'方向决策期',color:'#b8892b',
+   focus:'用真实体验做方向测试，结束双线、确定主攻',
+   items:[
+     ['学业·奖学金','保持绩点；围绕主攻方向选修课程（外贸方向重实务/跨境电商；公考方向重政策/写作）。'],
+     ['英语','外贸方向强商务沟通；公考方向保持阅读与写作手感。'],
+     ['专业','形成一项有深度的专业作品（调研报告/项目/竞赛成果）。'],
+     ['实践','一段高质量对口实习——这是分流的关键证据：外贸实习的成就感 vs 公考备考的投入感，用真实体验判断。'],
+     ['表达','模拟面试、商务汇报、专业答辩；针对性补齐面试表达。'],
+     ['双线·分流','完成方向决策：对比两条路的发展前景、自身匹配度、家庭与地域因素。大三下确定主攻，大四不再两头下注。'],
+     ['暑假','主攻方向的决定性实习：外贸争取转正机会；公考争取机关见习并进入系统备考。']
+   ]},
+  {key:'大四',term:'完整学年',theme:'集中突破期',color:'#123b34',
+   focus:'全部资源压到一条赛道，完成职业转化',
+   items:[
+     ['主攻·外贸','秋招春招全力求职，优化简历、密集面试；用前三年积累的作品与实习说话。'],
+     ['主攻·公考','系统备考国考（大四上）与福建省考（大四下），行测申论专项突破。'],
+     ['学业','完成高质量毕业论文；把作品、报告、项目整理成完整个人档案。'],
+     ['表达','面试表达打磨到自然；用PREP结构应对专业提问与压力面。'],
+     ['结果','争取进入理想单位或拿到满意的职业机会——完成从学生到职业人的转化。']
+   ]}
+];
+const ENGLISH_PLAN = [
+  {when:'现在—寒假前',t:'止血 + 打底',d:'每天：词汇30—40个（高频词反复过）+ 一篇精听（听写跟读）。基础偏弱先补语法主干（时态、从句、非谓语）。用APP打卡保持连续。'},
+  {when:'大一寒假（关键窗口）',t:'集中攻坚',d:'每天2—3小时：词汇一轮完成、真题阅读精做、听力精听、背写作模板。开学前做2套真题模底，目标大一下开学具备四级实力。'},
+  {when:'大一下学期',t:'刷题通关',d:'每周1—2套真题，错题归纳；听力与阅读为得分重点。目标：本学期通过四级。'},
+  {when:'大一暑假',t:'衔接六级',d:'四级通过后立即启动六级词汇与长难句；保持每日听力不断档。'},
+  {when:'大二上/下',t:'六级 + 应用',d:'通过六级；转向商务英语、外贸函电，让英语从「证书」变成「可用的工具」。'}
+];
+const SCHOLARSHIP_PATH = [
+  ['第1步 · 测量','拿到大一上成绩单，算清绩点与专业排名区间，建立基线。'],
+  ['第2步 · 读规则','精读奖学金与综合素质测评细则：绩点占多少、哪些竞赛/项目/证书能加分、转专业后如何认定。'],
+  ['第3步 · 定目标','基于基线设阶梯目标：先稳住中上，再冲前30%、前15%。不喊空口号。'],
+  ['第4步 · 攒加分','有意识地补齐综测加分项：专业竞赛、大创项目、学生组织贡献、英语证书。'],
+  ['贯穿原则','绩点是主体、综测是杠杆；实习与表达不计入奖学金，但决定你的长期竞争力——两者都要，不用奖学金单一衡量自己。']
+];
+const SPLIT_TABLE = [
+  ['兴趣偏好','更喜欢市场、交易、实操与结果','更喜欢公共事务、政策执行与稳定'],
+  ['能力匹配','英语与商务沟通强、抗压、结果导向','文字与综合分析强、细致、责任感强'],
+  ['真实体验','外贸实习中有成就感、愿意长期深耕','公考备考投入感强、认同公共价值'],
+  ['外部条件','行业前景、城市、家庭资源支持','岗位招录比、专业限制、地域与家庭预期'],
+  ['决策时点','大三上做实习测试，大三下定主攻','大三下开始系统备考，大四全力冲刺']
+];
+
+/* ---------- progress helpers ---------- */
+function fourYearStats(){ let done=0,total=0; FOUR_YEAR.forEach(p=>p.tasks.forEach((_,i)=>{total++; if(S.tasks4yr[p.key+'-'+i])done++;})); return {done,total,pct:total?Math.round(done/total*100):0}; }
+function plan90Stats(){ let done=0; PLAN90.forEach(p=>{if(S.plan90[p.key])done++;}); return {done,total:PLAN90.length,pct:Math.round(done/PLAN90.length*100)}; }
+function streak(){
+  if(!S.checkins.length) return 0;
+  const set=new Set(S.checkins); let n=0; const d=new Date();
+  // 若今天未打卡，从昨天开始算连续
+  if(!set.has(localKey(d))) d.setDate(d.getDate()-1);
+  while(set.has(localKey(d))){n++; d.setDate(d.getDate()-1);} return n;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));}
+  else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);
+}
+
+/* ============================================================
+   PAGE RENDERERS
+   ============================================================ */
+const PAGES = {};
+
+/* ============================================================
+   大学成长历程档案（Living Portfolio）
+   ============================================================ */
+const MTYPES=[
+  {k:'course',t:'课程作业/报告',c:'#1c5b50'},
+  {k:'competition',t:'竞赛与获奖',c:'#b8892b'},
+  {k:'internship',t:'实习与实践',c:'#2f8f6b'},
+  {k:'presentation',t:'课堂展示与表达',c:'#3f628f'}
+];
+const SKILLS=['国际贸易','商务英语','数据分析','Excel','市场研究','政策理解','写作表达','公众表达','项目管理','组织协调','跨境电商','调研能力'];
+const J_ABILITIES=['专业实力','英语能力','数据能力','表达能力','实践经历','组织协调'];
+const SKILL2ABILITY={'国际贸易':0,'市场研究':0,'跨境电商':0,'商务英语':1,'数据分析':2,'Excel':2,'写作表达':3,'公众表达':3,'项目管理':4,'组织协调':5,'调研能力':0};
+
+function termOf(dateStr){
+  if(!dateStr)return'未分类';
+  const d=new Date(dateStr); if(isNaN(d))return'未分类';
+  const y=d.getFullYear(),m=d.getMonth()+1;
+  if(m>=9)return`${y}—${y+1}学年 上`;
+  if(m<=1)return`${y-1}—${y}学年 上`;
+  return`${y-1}—${y}学年 下`;
+}
+function typeInfo(k){return MTYPES.find(t=>t.k===k)||MTYPES[0];}
+function abilityStats(){
+  const counts=[0,0,0,0,0,0];
+  (S.milestones||[]).forEach(m=>(m.skills||[]).forEach(sk=>{const i=SKILL2ABILITY[sk];if(i!==undefined)counts[i]++;}));
+  const max=Math.max(1,...counts);
+  return counts.map(c=>Math.round(c/max*100));
+}
+function radarSVG(vals,size=190){
+  size=size||190;const cx=size/2,cy=size/2,R=size/2-30,n=vals.length;
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+  let grid='';
+  [0.25,0.5,0.75,1].forEach(f=>{const pts=vals.map((_,i)=>pt(i,R*f).map(x=>x.toFixed(1)).join(',')).join(' ');grid+=`<polygon points="${pts}" fill="none" stroke="#e7e3d8" stroke-width="1"/>`;});
+  for(let i=0;i<n;i++){const[x,y]=pt(i,R);grid+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e7e3d8"/>`;}
+  const dataPts=vals.map((v,i)=>pt(i,R*Math.max(0.04,v/100)).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const labels=vals.map((_,i)=>{const[x,y]=pt(i,R+16);return`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="9.5" fill="#4b5f5a" text-anchor="middle" dominant-baseline="middle">${J_ABILITIES[i]}</text>`;}).join('');
+  return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${grid}<polygon points="${dataPts}" fill="rgba(28,91,80,.22)" stroke="#1c5b50" stroke-width="2"/>${labels}</svg>`;
+}
+function buildStory(){
+  const list=(S.milestones||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  if(!list.length)return'还没有记录。每完成一件有意义的事，就回来写一笔——你的故事会从第一条开始生长。';
+  const total=list.length;
+  const first=list[0],last=list[list.length-1];
+  const win=list.find(m=>m.type==='competition');
+  const intern=list.find(m=>m.type==='internship');
+  const talk=list.find(m=>m.type==='presentation');
+  const byTerm={};list.forEach(m=>{const t=m.term||termOf(m.date);(byTerm[t]=byTerm[t]||[]).push(m);});
+  let s=`<b>起点</b>：${first.date} 的「${esc(first.title)}」，是你这段历程的第一笔。<br>`;
+  if(win)s+=`<b>第一次被认可</b>：${win.date} 你参与了「${esc(win.title)}」——从参与者到被看见，这一步很关键。<br>`;
+  if(talk)s+=`<b>突破表达</b>：${talk.date} 的「${esc(talk.title)}」，是你把"内向"变成"有准备的表达"的见证。<br>`;
+  if(intern)s+=`<b>走进真实世界</b>：${intern.date} 的「${esc(intern.title)}」，让你把课堂知识放进了真实场景。<br>`;
+  s+=`<b>此刻</b>：累计 ${total} 条记录，最新一笔是 ${last.date} 的「${esc(last.title)}」。<br><br>`;
+  s+=`<span class="yr">各阶段脉络：</span><br>`;
+  Object.keys(byTerm).forEach(t=>{s+=`· <b>${t}</b>：${byTerm[t].length} 项 —— ${byTerm[t].slice(0,3).map(x=>esc(x.title)).join('、')}${byTerm[t].length>3?' 等':''}<br>`;});
+  return s;
+}
+function portfolioHTML(){
+  const list=(S.milestones||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const pf=S.portfolio||{}, vals=abilityStats();
+  const counts=MTYPES.map(t=>({t,n:list.filter(m=>m.type===t.k).length}));
+  const groups={};list.forEach(m=>{const t=m.term||termOf(m.date);(groups[t]=groups[t]||[]).push(m);});
+  const radar=radarSVG(vals,220);
+  const secs=Object.keys(groups).map(t=>`<section><h2>${t}</h2>${groups[t].map(m=>{
+    const ti=typeInfo(m.type);
+    return `<article><div class="ah"><span class="badge" style="background:${ti.c}">${ti.t}</span><time>${m.date}</time></div><h3>${esc(m.title)}</h3>${m.desc?`<p>${esc(m.desc)}</p>`:''}${(m.skills||[]).length?`<div class="tags">${m.skills.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${m.result?`<p class="result">成果：${esc(m.result)}</p>`:''}${m.link?`<p class="link">相关链接：${esc(m.link)}</p>`:''}${(m.videos&&m.videos.length)?`<div class="pf-videos">${m.videos.map(v=>`<div class="pf-video">${v.cover?`<img src="${v.cover}" alt="视频封面">`:'<div class="pf-video-ph">🎬</div>'}<span class="pf-vbadge">🎬 视频佐证 · ${fmtDur(v.dur)}</span></div>`).join('')}</div>`:''}${(m.files&&m.files.length)?`<div class="pf-files">${m.files.map(f=>{const[ico]=fileIcon(f.name);return `<span class="pf-file">${ico} ${esc(f.name.slice(0,26))}</span>`;}).join('')}</div>`:''}</article>`;}).join('')}</section>`).join('');
+  return`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(pf.name||'我')}的大学成长历程</title><style>
+    *{box-sizing:border-box}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d2b28;background:#f6f4ee;line-height:1.7;margin:0}
+    .page{max-width:900px;margin:0 auto;padding:0 24px 60px}
+    header{background:linear-gradient(135deg,#123b34,#1c5b50);color:#fff;padding:56px 24px 46px;text-align:center}
+    header .eyebrow{font-size:12px;letter-spacing:3px;color:#b9d4cc}
+    header h1{font-size:34px;margin:10px 0 6px}
+    header .target{font-size:15px;color:#f0d9a4}
+    header .intro{font-size:13px;color:#d3e5df;margin-top:14px;max-width:620px;margin-left:auto;margin-right:auto}
+    .stats{display:flex;justify-content:center;gap:34px;margin-top:24px;flex-wrap:wrap}
+    .stats div{font-size:12px;color:#b9d4cc}.stats b{display:block;font-size:26px;color:#fff}
+    section{background:#fff;border:1px solid #e7e3d8;border-radius:16px;padding:24px 26px;margin-top:22px;box-shadow:0 8px 28px rgba(18,59,52,.06)}
+    h2{font-size:17px;color:#123b34;margin:0 0 18px;padding-bottom:10px;border-bottom:2px solid #e6f0ec}
+    .radar-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+    .story{font-size:13.5px;color:#4b5f5a;line-height:1.9}
+    .story b{color:#123b34}
+    article{border-left:3px solid #1c5b50;padding:2px 0 2px 16px;margin-bottom:20px}
+    .ah{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+    .badge{font-size:10.5px;color:#fff;padding:3px 9px;border-radius:100px}
+    time{font-size:11.5px;color:#849490}
+    h3{font-size:15px;margin:2px 0 6px}
+    p{font-size:13px;color:#4b5f5a;margin:4px 0}
+    .tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+    .tags span{font-size:10.5px;background:#e6f0ec;color:#1c5b50;padding:3px 8px;border-radius:100px}
+    .result{color:#b8892b;font-weight:600}.link{font-size:11px;color:#3f628f}
+    .pf-videos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .pf-video{position:relative;width:150px;border-radius:9px;overflow:hidden;border:1px solid #e7e3d8}
+    .pf-video img,.pf-video-ph{width:150px;height:88px;object-fit:cover;display:block;background:#0f2b25}
+    .pf-video-ph{display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff}
+    .pf-vbadge{display:block;font-size:10px;color:#123b34;background:#e6f0ec;padding:4px 8px;font-weight:600}
+    .foot{text-align:center;color:#849490;font-size:11px;margin-top:30px}
+    .noprint{position:fixed;bottom:24px;right:24px}
+    .noprint button{border:0;background:#123b34;color:#fff;border-radius:100px;padding:12px 22px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+    @media print{body{background:#fff}.noprint{display:none}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{box-shadow:none;break-inside:avoid}article{break-inside:avoid}}
+  </style></head><body>
+  <header><div class="eyebrow">MY UNIVERSITY JOURNEY</div><h1>${esc(pf.name||'我')}的大学成长历程</h1>
+  <div class="target">${esc(pf.target||'目标：成为行业内具备专业判断力的人')}</div>
+  ${pf.intro?`<div class="intro">${esc(pf.intro)}</div>`:''}
+  <div class="stats"><div><b>${list.length}</b>成长记录</div><div><b>${Object.keys(groups).length}</b>阶段跨度</div><div><b>${counts.reduce((a,b)=>a+b.n,0)}</b>成果沉淀</div></div></header>
+  <div class="page">
+  <section><h2>能力成长画像</h2><div class="radar-row">${radar}<div style="flex:1;min-width:220px"><p style="color:#4b5f5a;font-size:13px">这张图根据你记录的技能标签自动汇总。它不是一个分数，而是你四年<b>能力结构</b>的可视化——每一条边，都是你 real 做过的事。</p>${counts.map(c=>`<p style="font-size:12.5px">· ${c.t.t}：<b style="color:#123b34">${c.n}</b> 项</p>`).join('')}</div></div></section>
+  <section><h2>我的成长故事</h2><div class="story">${buildStory()}</div></section>
+  ${secs||'<section><p>还没有记录。</p></section>'}
+  <div class="foot">本档案由「个人成长管理系统」生成 · ${new Date().toLocaleDateString('zh-CN')}</div>
+  </div><div class="noprint"><button onclick="window.print()">打印 / 存为 PDF</button></div></body></html>`;
+}
+
+const QUICK_Q = [
+  '我现在进度怎么样？','四级基础弱怎么补？','这个竞赛值不值得参加？',
+  '奖学金怎么准备？','我适合外贸还是公务员？','今天该做什么？',
+  '怎么克服不敢表达？','怎么平衡学习和实习？'
+];
+// ===== 选择式引导：把"要问用户的事"做成按钮，点一下即回答 =====
+const GUIDE_START=[
+  {label:'📊 看我的成长进度',send:'我现在进度怎么样？'},
+  {label:'📝 帮我拟简历/作品集',action:'resume'},
+  {label:'⚖️ 评估某个机会',action:'opportunity'},
+  {label:'🇬🇧 英语/四级怎么补',send:'四级基础弱怎么补？'},
+  {label:'🧭 外贸还是公务员',send:'我适合外贸还是公务员？'},
+  {label:'🎤 克服不敢表达',send:'怎么克服不敢表达？'},
+  {label:'✅ 今天该做什么',send:'今天该做什么？'},
+  {label:'✍️ 自定义输入',action:'type'}
+];
+// 多步引导流程：每个 action 是一连串问题，最后汇总成一次提问
+const GUIDE_FLOW={
+  resume:{title:'帮你拟简历 / 作品集',steps:[
+    {q:'这次要准备什么材料？',opts:[{label:'简历',v:'简历'},{label:'作品集',v:'作品集'},{label:'两个都要',v:'简历和作品集'}]},
+    {q:'用在什么场合？',opts:[{label:'实习申请',v:'实习申请'},{label:'课程/比赛展示',v:'课程展示'},{label:'先存着备用',v:'备用'}]},
+    {q:'目标方向是？',opts:[{label:'外贸/企业实习',v:'外贸方向'},{label:'公务员/事业单位',v:'公务员方向'},{label:'都还没定',v:'方向未定'}]},
+    {q:'手上有哪些材料可以放进去？',opts:[{label:'课程作业/报告',v:'课程作业和报告'},{label:'竞赛/证书',v:'竞赛和证书'},{label:'实习/社会实践',v:'实习实践'},{label:'我把图片文件传上来',v:'我上传了材料图片，请根据图片内容'}]}
+  ],build:a=>`请根据我的情况，帮我拟一份${a[0]}（用途：${a[1]}；目标：${a[2]}；素材：${a[3]}）。需要我补充什么可以直接问我。${a[3].includes('图片')?'我同时上传了相关材料图片，请结合图片内容。':''}`},
+  opportunity:{title:'评估一个机会值不值得',steps:[
+    {q:'这是什么类型的机会？',opts:[{label:'实习',v:'实习'},{label:'竞赛',v:'竞赛'},{label:'学生组织/项目',v:'学生组织或项目'},{label:'培训课程',v:'培训课程'}]},
+    {q:'大概要投入多少时间？',opts:[{label:'每周几小时',v:'每周几小时'},{label:'周末/短期',v:'周末短期'},{label:'长期占用',v:'长期占用较多时间'}]},
+    {q:'和你的目标相关吗？',opts:[{label:'外贸方向',v:'对外贸有帮助'},{label:'考公方向',v:'对考公有帮助'},{label:'都能加分',v:'两条路都加分'},{label:'不太确定',v:'不确定是否相关'}]},
+    {q:'能留下可写进简历的成果吗？',opts:[{label:'能拿证书/名次',v:'能拿到证书或名次'},{label:'能出报告/作品',v:'能产出报告或作品'},{label:'说不清',v:'成果不明确'}]}
+  ],build:a=>`请帮我评估这个机会值不值得投入：类型=${a[0]}，时间投入=${a[1]}，方向匹配=${a[2]}，成果产出=${a[3]}。请用你的五维框架给结论，并明确说该不该参加、为什么。${a[0]==='实习'?'我上传了该实习的招聘截图，请结合图片内容判断。':''}`}
+};
+let GUIDE_STATE=null; // {flow,idx,answers}
+PAGES.journey = ()=>{
+  const list=S.milestones||[], vals=abilityStats();
+  const terms=[...new Set(list.map(m=>m.term||termOf(m.date)))].sort().reverse();
+  const allSkills=[...new Set([...SKILLS,...list.flatMap(m=>m.skills||[])])];
+  return `
+  <div class="hero">
+    <div class="eyebrow">MY UNIVERSITY JOURNEY · 求职时的差异化名片</div>
+    <h2>把四年的每一次努力，变成一条看得见的成长轨迹</h2>
+    <div class="motto">HR 看到的不是一堆证书，而是<b>你如何一步步成长</b>。随时记录，随时检索，一键生成作品集。</div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="s"><b>${list.length}</b><span>成长记录</span></div>
+    <div class="s"><b>${terms.length}</b><span>覆盖学期</span></div>
+    <div class="s"><b>${MTYPES.map(t=>list.filter(m=>m.type===t.k).length).reduce((a,b)=>a+b,0)}</b><span>成果沉淀</span></div>
+    <div class="s"><b>${list.filter(m=>(m.imgs&&m.imgs.length)||(m.videos&&m.videos.length)||(m.files&&m.files.length)).length}</b><span>含佐证材料</span></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>记一笔成长</h2>
+      <button class="btn ghost sm" id="jFormToggle">＋ 展开记录表单</button></div>
+    <div id="draftBar" class="draft-bar" style="display:none"></div>
+    <div id="jForm" class="hidden">
+      <div class="input-row">
+        <input type="date" id="jDate" value="${todayKey()}" style="max-width:190px">
+        <select id="jType" style="max-width:200px">${MTYPES.map(t=>`<option value="${t.k}">${t.t}</option>`).join('')}</select>
+        <input id="jTitle" placeholder="这件事的标题，如：完成国际贸易实务课程报告">
+      </div>
+      <div class="input-row"><textarea id="jDesc" placeholder="做了什么、你负责什么、学到了什么……"></textarea></div>
+      <div class="input-row">
+        <input id="jResult" placeholder="成果数据（可选）：如 得分92/名次第3/覆盖200份样本">
+        <input id="jLink" placeholder="相关链接（可选）：作品/证书/项目 URL">
+      </div>
+      <div class="input-row" style="display:block">
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:7px;font-weight:600">技能标签（点选，可多选）</div>
+        <div class="ftype" id="jSkills">${allSkills.map(s=>`<button type="button" data-skill="${s}">${s}</button>`).join('')}</div>
+      </div>
+      <div class="input-row" style="display:block">
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:7px;font-weight:600">佐证材料 · 图片（自动压缩后存本地）</div>
+        <input type="file" id="jImgs" accept="image/*" multiple style="font-size:12.5px">
+      </div>
+      <div class="input-row" style="display:block">
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:7px;font-weight:600">佐证材料 · 视频（完整存在本机，可随时播放；作品集只显示封面）</div>
+        <input type="file" id="jVideos" accept="video/*" multiple style="font-size:12.5px">
+        <div id="jVidPreview" class="jvid-preview"></div>
+      </div>
+      <div class="input-row" style="display:block">
+        <div style="font-size:12px;color:var(--ink-2);margin-bottom:7px;font-weight:600">佐证材料 · 文件（PDF / Word / PPT / Excel / CAD图纸 等任意格式，完整存在本机）</div>
+        <input type="file" id="jFiles" multiple style="font-size:12.5px">
+        <div id="jFilePreview" class="jfile-preview"></div>
+      </div>
+      <div class="input-row" style="margin-bottom:4px"><button class="btn primary" id="jAdd">保存这笔成长</button></div>
+    </div>
+    <div class="note-box" style="margin-top:10px">每完成一件值得记住的事（一次作业、一场竞赛、一段实习、一次展示），就回来记一笔。你提供的时间不固定也没关系，<b>按时间录入</b>即可，系统会自己归类学期。</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>随时找到你做过的每一件事</h2></div>
+    <div class="filters">
+      <input class="fsearch" id="jSearch" placeholder="搜索标题、描述、技能、成果……">
+      <select class="fsel" id="jTerm"><option value="">全部学期</option>${terms.map(t=>`<option value="${t}">${t}</option>`).join('')}</select>
+      <select class="fsel" id="jSkill"><option value="">全部技能</option>${allSkills.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
+    </div>
+    <div class="ftype" id="jTypeFilter">
+      <button class="on" data-ftype="">全部</button>
+      ${MTYPES.map(t=>`<button data-ftype="${t.k}">${t.t}</button>`).join('')}
+    </div>
+    <div id="jTimeline"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6L8 13.8 2 9.4h7.6z"/></svg>能力成长画像</h2>
+      <p class="sub">根据你记录的技能标签自动汇总——每条边都是你做过的事。</p>
+      <div class="radar-wrap">${radarSVG(vals)}${abilityStats().map((v,i)=>`<div class="radar-legend" style="min-width:120px"><div><i style="background:#1c5b50"></i>${J_ABILITIES[i]}　<b>${v}</b></div></div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>我的成长故事</h2>
+      <p class="sub">系统把你的记录自动串成一条叙事，这是你与众不同之处。</p>
+      <div class="story">${buildStory()}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>一键生成求职作品集</h2>
+    <p class="sub">生成一份可打印、可存 PDF 的精美网页作品集：封面 + 能力画像 + 成长故事 + 按学期排列的全部经历。这是给 HR 看的差异化名片。</p>
+    <div class="cfg-grid">
+      <div><label>你的姓名 / 展示名</label><input id="pfName" placeholder="如：XXX" value="${esc(S.portfolio?.name||'')}"></div>
+      <div><label>求职目标（一句话）</label><input id="pfTarget" placeholder="如：应聘外贸专员 / 希望成为国际贸易领域的专业人才" value="${esc(S.portfolio?.target||'')}"></div>
+      <div class="cfg-full"><label>个人简介（可选，2—3 句）</label><input id="pfIntro" placeholder="用几句话概括你是谁、擅长什么、想要什么" value="${esc(S.portfolio?.intro||'')}"></div>
+    </div>
+    <div class="data-actions" style="margin-top:14px">
+      <button class="btn primary" id="pfGen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>生成作品集（新窗口）</button>
+      <button class="btn ghost" id="pfDownload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>导出 HTML 文件</button>
+      <button class="btn ghost" id="pfCopyLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>做成在线链接</button>
+    </div>
+    <div class="share-methods">
+      <div class="sm-item"><b>① 导出 HTML 文件</b><span>下载一个独立网页文件，微信/邮件发给 HR，双击即可打开。最省事。</span></div>
+      <div class="sm-item"><b>② 打印 / 存为 PDF</b><span>在作品集新窗口点右上角按钮，存成 PDF，正式、通用。</span></div>
+      <div class="sm-item"><b>③ 做成在线链接</b><span>点上方按钮获取说明，把作品集发布成一个网址，发链接给 HR 最专业。</span></div>
+    </div>
+    <div class="privacy-note">作品集是<b>独立网页</b>，只含你想展示的经历与能力画像，<b>不含</b>你的打卡数据、Token、任何私密配置。给 HR 的只是它，不会暴露你的私人系统。</div>
+  </div>`;
+};
+
+function renderJTimeline(){
+  const box=$('#jTimeline');if(!box)return;
+  const q=($('#jSearch')?.value||'').toLowerCase();
+  const term=$('#jTerm')?.value||'';
+  const sk=$('#jSkill')?.value||'';
+  const ft=document.querySelector('#jTypeFilter button.on')?.dataset.ftype||'';
+  let list=(S.milestones||[]).filter(m=>{
+    if(term&&(m.term||termOf(m.date))!==term)return false;
+    if(ft&&m.type!==ft)return false;
+    if(sk&&!(m.skills||[]).includes(sk))return false;
+    if(q){const hay=[m.title,m.desc,m.result,m.link,...(m.skills||[])].join(' ').toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!list.length){box.innerHTML='<div class="gj-empty">没有匹配的记录。换个筛选条件，或在上面记一笔新的成长。</div>';return;}
+  const groups={};list.forEach(m=>{const d=(m.date||'').slice(0,7)||'未标注日期';(groups[d]=groups[d]||[]).push(m);});
+  box.innerHTML=`<div class="timeline">${Object.keys(groups).sort().reverse().map(d=>`
+    <div class="tl-group"><div class="tl-date">${d}</div>
+    ${groups[d].map(m=>{const ti=typeInfo(m.type);return `<div class="tl-item" data-id="${m.id}">
+      <div class="tl-h"><div class="tl-title">${esc(m.title)}</div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="tl-badge" style="background:${ti.c}">${ti.t}</span>
+        <span class="tl-acts"><button data-jedit="${m.id}">编辑</button><button data-jdel="${m.id}" title="删除">✕</button></span></div></div>
+      ${m.desc?`<div class="tl-desc">${esc(m.desc)}</div>`:''}
+      <div class="tl-meta">${m.result?`<span class="tl-result">成果：${esc(m.result)}</span>`:''}${(m.skills||[]).map(s=>`<span class="tl-tag">${esc(s)}</span>`).join('')}</div>
+      ${m.link?`<div class="tl-desc" style="font-size:11.5px;color:#3f628f">🔗 ${esc(m.link)}</div>`:''}
+      ${(m.imgs&&m.imgs.length)?`<div class="tl-imgs">${m.imgs.map((src,i)=>`<img src="${src}" data-jimg="${m.id}-${i}" title="点击查看大图">`).join('')}</div>`:''}
+      ${(m.videos&&m.videos.length)?`<div class="tl-videos">${m.videos.map((v,i)=>`<div class="tl-video" data-jvid="${v.id}" title="点击播放视频">${v.cover?`<img src="${v.cover}">`:'<div class="tl-video-ph">🎬</div>'}<span class="play-badge">▶ ${fmtDur(v.dur)}</span><span class="vname">${esc(v.name.slice(0,16))}</span></div>`).join('')}</div>`:''}
+      ${(m.files&&m.files.length)?`<div class="tl-files">${m.files.map((f,i)=>{const[ico,bg]=fileIcon(f.name);return `<div class="tl-file" data-jfile="${f.id}" title="点击打开文件/下载">${ico}<span class="fn">${esc(f.name.slice(0,22))}<small>${fmtSize(f.size)}</small></span></div>`;}).join('')}</div>`:''}
+    </div>`;}).join('')}
+    </div>`).join('')}</div>`;
+  $$('[data-jdel]',box).forEach(b=>b.onclick=()=>{if(confirm('删除这条成长记录？其中的视频和文件佐证也会一并删除。')){const m=S.milestones.find(x=>x.id===b.dataset.jdel);if(m&&m.videos)m.videos.forEach(v=>vdbDel(v.id).catch(()=>{}));if(m&&m.files)m.files.forEach(f=>vdbDel(f.id).catch(()=>{}));S.milestones=S.milestones.filter(x=>x.id!==b.dataset.jdel);save();renderJTimeline();toast('已删除');}});
+  $$('[data-jedit]',box).forEach(b=>b.onclick=()=>editMilestone(b.dataset.jedit));
+  $$('[data-jimg]',box).forEach(b=>b.onclick=()=>{const[a,i]=b.dataset.jimg.split('-');const m=S.milestones.find(x=>x.id===a);if(m&&m.imgs[i])window.open(m.imgs[i]);});
+  $$('[data-jvid]',box).forEach(b=>b.onclick=()=>playGrowthVideo(b.dataset.jvid));
+  $$('[data-jfile]',box).forEach(b=>{const id=b.dataset.jfile;const m=(S.milestones||[]).find(x=>(x.files||[]).some(f=>f.id===id));b.onclick=()=>openGrowthFile(id,m&&m.files.find(f=>f.id===id).name);});
+}
+// 播放成长历程视频：从 IndexedDB 读取 Blob，弹出播放器
+async function playGrowthVideo(id){
+  try{
+    const blob=await vdbGet(id);
+    if(!blob){toast('视频数据未找到（可能清理过浏览器数据）');return;}
+    const url=URL.createObjectURL(blob);
+    const ov=document.createElement('div');ov.className='vid-overlay';
+    ov.innerHTML=`<div class="vid-modal"><div class="vid-modal-h"><span>🎬 视频佐证</span><button id="vidClose">✕</button></div><video src="${url}" controls autoplay playsinline></video><div class="vid-modal-f">视频仅存在你的设备中 · <button id="vidDel">删除此视频</button></div></div>`;
+    document.body.appendChild(ov);
+    const close=()=>{URL.revokeObjectURL(url);ov.remove();};
+    $('#vidClose').onclick=close;
+    ov.onclick=e=>{if(e.target===ov)close();};
+    $('#vidDel').onclick=async()=>{
+      if(!confirm('确定删除这个视频？此操作不可恢复。'))return;
+      await vdbDel(id);
+      S.milestones.forEach(m=>{if(m.videos)m.videos=m.videos.filter(v=>v.id!==id);});
+      save();close();renderJTimeline();toast('视频已删除');
+    };
+  }catch(e){toast('播放失败：'+e.message);}
+}
+function editMilestone(id){
+  const m=(S.milestones||[]).find(x=>x.id===id);if(!m)return;
+  $('#jForm').classList.remove('hidden');
+  $('#jDate').value=m.date||'';$('#jType').value=m.type;$('#jTitle').value=m.title||'';
+  $('#jDesc').value=m.desc||'';$('#jResult').value=m.result||'';$('#jLink').value=m.link||'';
+  $('#jAdd').dataset.edit=id;
+  PENDING_VID=[]; // 编辑时视频从 m.videos 读取，新增视频才进 PENDING_VID
+  PENDING_FILE=[]; // 编辑时文件从 m.files 读取，新增文件才进 PENDING_FILE
+  $$('#jSkills button').forEach(b=>b.classList.toggle('on',(m.skills||[]).includes(b.dataset.skill)));
+  const pv=$('#jVidPreview');
+  if(pv&&m.videos&&m.videos.length){
+    pv.innerHTML='<div style="font-size:11px;color:var(--ink-3);width:100%">本记录已有 '+m.videos.length+' 个视频（下方时间轴可见）；如要追加，继续上传即可。</div>';
+  }else renderVidPreview();
+  const pf=$('#jFilePreview');
+  if(pf&&m.files&&m.files.length){
+    pf.innerHTML='<div style="font-size:11px;color:var(--ink-3);width:100%">本记录已有 '+m.files.length+' 个文件佐证（下方时间轴可见）；如要追加，继续上传即可。</div>';
+  }else renderFilePreview();
+  $('#jForm').classList.remove('hidden');
+  $('#jForm').scrollIntoView({behavior:'smooth',block:'center'});
+  toast('已载入，修改后点保存');
+}
+/* ---------- 成长历程草稿：填了没保存的内容自动留存 ---------- */
+const JDRAFT_IMG_MAX=12;
+let jDraftTimer=null;
+function jDraftEmpty(d){
+  return !d||((!d.title||!d.title.trim())&&(!d.desc||!d.desc.trim())&&(!d.result||!d.result.trim())&&(!d.link||!d.link.trim())&&!(d.imgNames&&d.imgNames.length)&&!(d.vids&&d.vids.length)&&!(d.files&&d.files.length));
+}
+function collectJDraft(){
+  const t=$('#jTitle');if(!t)return null;
+  return{savedAt:Date.now(),title:t.value,date:$('#jDate').value||'',type:$('#jType').value||'',
+    desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),
+    skills:$$('#jSkills button.on').map(b=>b.dataset.skill),
+    imgNames:[...($('#jImgs').files||[])].map(f=>f.name),
+    vids:(typeof PENDING_VID!=='undefined'&&PENDING_VID)?PENDING_VID.slice():[],
+    files:(typeof PENDING_FILE!=='undefined'&&PENDING_FILE)?PENDING_FILE.slice():[]};
+}
+function saveJDraft(){
+  const d=collectJDraft();if(!d)return;
+  if(jDraftEmpty(d)){if(S.draftJourney){delete S.draftJourney;save();}return;}
+  S.draftJourney=d;save();
+}
+function scheduleJDraft(){clearTimeout(jDraftTimer);jDraftTimer=setTimeout(saveJDraft,500);}
+async function clearJDraft(){
+  delete S.draftJourney;save();
+  for(let i=0;i<JDRAFT_IMG_MAX;i++){try{await vdbDel('jdraft_'+i);}catch(e){}}
+}
+async function restoreJDraft(){
+  const d=S.draftJourney;if(!d)return;
+  $('#jTitle').value=d.title||'';
+  $('#jDate').value=d.date||todayKey();
+  if(d.type)$('#jType').value=d.type;
+  $('#jDesc').value=d.desc||'';$('#jResult').value=d.result||'';$('#jLink').value=d.link||'';
+  $$('#jSkills button').forEach(b=>b.classList.toggle('on',(d.skills||[]).includes(b.dataset.skill)));
+  // 恢复选过的照片（存在本地大容量数据库）
+  try{
+    const dt=new DataTransfer();
+    const n=Math.min((d.imgNames||[]).length,JDRAFT_IMG_MAX);
+    for(let i=0;i<n;i++){
+      try{
+        const f=await vdbGet('jdraft_'+i);
+        if(f)dt.items.add(f instanceof File?f:new File([f],d.imgNames[i]||('photo'+i+'.jpg'),{type:'image/jpeg'}));
+      }catch(e){}
+    }
+    if(dt.files.length)$('#jImgs').files=dt.files;
+  }catch(e){}
+  PENDING_VID=(d.vids||[]).slice();
+  renderVidPreview();
+  PENDING_FILE=(d.files||[]).slice();
+  renderFilePreview();
+  $('#jForm').classList.remove('hidden');
+  $('#jFormToggle').textContent='－ 收起记录表单';
+}
+/* 图片压缩：统一由下方 compressImage(file, cb, maxW) 处理（自动识别参数） */
+
+PAGES.ai = ()=>{
+  const cfg=S.aiConfig||DEFAULT.aiConfig;
+  const keys=cfg.keys||DEFAULT.aiConfig.keys;
+  const isApi=cfg.mode==='api';
+  const route=cfg.route||'auto';
+  const keyStatus=(pid)=>keys[pid]&&keys[pid].apiKey&&keys[pid].apiKey.trim()?'已配置':'未配置';
+  return `
+  <div class="card">
+    <div class="ai-top">
+      <div>
+        <h2 style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg>你的专属 AI 助理</h2>
+        <p class="sub" style="margin:4px 0 0">它了解你的专业转换、英语基础、双线目标与全部记录。问什么都行。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="ai-mode ${isApi?'api':''}"><span class="dot"></span>${isApi?'大模型模式':'专属智能模式'}</div>
+        <button class="btn ghost sm" id="aiCfgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>设置</button>
+        <button class="btn ghost sm" id="aiHistBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>历史</button>
+        <button class="btn ghost sm" id="aiClearBtn">新对话</button>
+      </div>
+    </div>
+    <div class="ai-wrap">
+      <div class="ai-msgs" id="aiMsgs"></div>
+      <div class="ai-tools">
+        <button class="ai-tool" data-tool="ppt"><span class="tic">📊</span><span class="ttl">做 PPT</span><span class="tds">生成大纲</span></button>
+        <button class="ai-tool" data-tool="data"><span class="tic">📈</span><span class="ttl">数据分析</span><span class="tds">上传表格</span></button>
+        <button class="ai-tool" data-tool="math"><span class="tic">🧮</span><span class="ttl">解题</span><span class="tds">拍题讲解</span></button>
+        <button class="ai-tool" data-tool="video"><span class="tic">🎬</span><span class="ttl">视频总结</span><span class="tds">网课提炼</span></button>
+      </div>
+      <div id="aiToolHint"></div>
+      <div class="ai-quick">${QUICK_Q.map(q=>`<button class="qchip" data-q="${q}">${q}</button>`).join('')}</div>
+      <div class="ai-inputbar">
+        <button class="btn ghost sm" id="aiAttach" title="上传图片 / 视频 / 表格 / 文档" style="flex:0 0 auto;padding:10px 12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+        <input type="file" id="aiFile" accept="image/*,video/*,.csv,.xlsx,.xls,.txt,.md,.json,.pdf" multiple style="display:none">
+        <textarea id="aiInput" placeholder="输入你的问题，Enter 发送，Shift+Enter 换行……"></textarea>
+        <button class="send" id="aiSend" aria-label="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+      </div>
+      <div class="attach-bar" id="aiAttachBar"></div>
+      <div class="ai-foot">${isApi?`大模型模式 · 路由「${route==='auto'?'智能自动':(PROVIDERS[route]?PROVIDERS[route].name:route)}」：文字与图片会自动分配到对应服务商（需联网）。`:'专属智能模式：完全离线，基于你的数据与内置知识回答。'}对话自动保存在本设备 · 点「历史」可查找任意旧对话。</div>
+    </div>
+  </div>
+
+  <div class="hist-mask hidden" id="histMask">
+    <div class="hist-panel">
+      <div class="hist-head"><b>历史对话</b><button class="btn ghost sm" id="histNew">＋ 新对话</button><button class="hist-x" id="histClose" aria-label="关闭">×</button></div>
+      <input id="histSearch" class="hist-search" placeholder="搜索标题或对话内容，如「四级」「RCEP」……">
+      <div class="hist-list" id="histList"></div>
+      <div class="hist-foot">共 <span id="histCount">0</span> 段对话 · 按最近更新排序 · 数据仅存本设备</div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="aiCfgCard">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>AI 助理设置</h2>
+    <p class="sub">可同时保存多个服务商的 Key，系统会按任务自动分工：文字走 DeepSeek，看图/解题/视频自动走百炼视觉模型。Key 只存在你本设备。</p>
+    <div class="cfg-grid">
+      <div class="cfg-full"><label>运行模式</label>
+        <select id="cfgMode"><option value="local" ${cfg.mode==='local'?'selected':''}>专属智能模式（离线，免费，懂你的数据）</option><option value="api" ${cfg.mode==='api'?'selected':''}>大模型模式（需 API Key，联网，ChatGPT 级）</option></select>
+      </div>
+      <div class="cfg-full"><label>模型路由（决定每次提问用哪家）</label>
+        <select id="cfgRoute">
+          <option value="auto" ${route==='auto'?'selected':''}>🤖 智能自动（推荐）· 文字用 DeepSeek，图片/视频用百炼</option>
+          <option value="deepseek" ${route==='deepseek'?'selected':''}>始终用 DeepSeek（文字便宜）</option>
+          <option value="qwen" ${route==='qwen'?'selected':''}>始终用通义千问百炼（含看图）</option>
+          <option value="openai" ${route==='openai'?'selected':''}>始终用 OpenAI（含看图）</option>
+          <option value="moonshot" ${route==='moonshot'?'selected':''}>始终用 Kimi</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="key-section">
+      <div class="key-sec-head"><span class="ks-icon text">✍️</span><div><b>文字模型 · DeepSeek</b><small>日常问答、PPT 大纲、数据分析、写作——便宜且中文推理强</small></div><span class="key-badge ${keyStatus('deepseek')==='已配置'?'on':''}">${keyStatus('deepseek')}</span></div>
+      <div class="cfg-grid">
+        <div class="cfg-full"><label>API Key</label><input id="keyDeepseek" type="password" placeholder="sk-...（DeepSeek 平台创建）" value="${esc(keys.deepseek.apiKey||'')}"></div>
+        <div class="cfg-full"><label>模型名（可留空用默认 deepseek-chat）</label><input id="modelDeepseek" placeholder="deepseek-chat" value="${esc(keys.deepseek.model||'')}"></div>
+      </div>
+    </div>
+
+    <div class="key-section vision">
+      <div class="key-sec-head"><span class="ks-icon vision">👁️</span><div><b>视觉模型 · 通义千问（阿里云百炼）</b><small>看图解题、读图表、视频总结——需视觉模型 qwen-vl-max</small></div><span class="key-badge ${keyStatus('qwen')==='已配置'?'on':''}">${keyStatus('qwen')}</span></div>
+      <div class="cfg-grid">
+        <div class="cfg-full"><label>API Key</label><input id="keyQwen" type="password" placeholder="sk-...（阿里云百炼创建）" value="${esc(keys.qwen.apiKey||'')}"></div>
+        <div class="cfg-full"><label>模型名（可留空用默认 qwen-vl-max）</label><input id="modelQwen" placeholder="qwen-vl-max" value="${esc(keys.qwen.model||'')}"></div>
+      </div>
+    </div>
+
+    <details class="key-more">
+      <summary>⚙️ 更多服务商（OpenAI / Kimi / 自定义接口）</summary>
+      <div class="key-section">
+        <div class="key-sec-head"><span class="ks-icon">🌐</span><div><b>OpenAI</b><small>gpt-4o 支持看图</small></div><span class="key-badge ${keyStatus('openai')==='已配置'?'on':''}">${keyStatus('openai')}</span></div>
+        <div class="cfg-grid">
+          <div class="cfg-full"><label>API Key</label><input id="keyOpenai" type="password" placeholder="sk-..." value="${esc(keys.openai.apiKey||'')}"></div>
+          <div class="cfg-full"><label>模型名</label><input id="modelOpenai" placeholder="gpt-4o" value="${esc(keys.openai.model||'')}"></div>
+        </div>
+      </div>
+      <div class="key-section">
+        <div class="key-sec-head"><span class="ks-icon">🌙</span><div><b>Kimi（Moonshot）</b><small>长文本对话</small></div><span class="key-badge ${keyStatus('moonshot')==='已配置'?'on':''}">${keyStatus('moonshot')}</span></div>
+        <div class="cfg-grid">
+          <div class="cfg-full"><label>API Key</label><input id="keyMoonshot" type="password" placeholder="sk-..." value="${esc(keys.moonshot.apiKey||'')}"></div>
+          <div class="cfg-full"><label>模型名</label><input id="modelMoonshot" placeholder="moonshot-v1-8k" value="${esc(keys.moonshot.model||'')}"></div>
+        </div>
+      </div>
+      <div class="key-section">
+        <div class="key-sec-head"><span class="ks-icon">🔧</span><div><b>自定义接口（OpenAI 兼容）</b><small>其它兼容 ChatGPT 格式的服务商</small></div><span class="key-badge ${keyStatus('custom')==='已配置'?'on':''}">${keyStatus('custom')}</span></div>
+        <div class="cfg-grid">
+          <div class="cfg-full"><label>API Key</label><input id="keyCustom" type="password" placeholder="sk-..." value="${esc(keys.custom.apiKey||'')}"></div>
+          <div class="cfg-full"><label>Base URL</label><input id="baseCustom" placeholder="https://api.example.com/v1" value="${esc(keys.custom.baseUrl||'')}"></div>
+          <div class="cfg-full"><label>模型名</label><input id="modelCustom" placeholder="model-name" value="${esc(keys.custom.model||'')}"></div>
+        </div>
+      </div>
+    </details>
+
+    <div class="data-actions" style="margin-top:16px">
+      <button class="btn primary" id="cfgSave">保存设置</button>
+      <button class="btn ghost" id="cfgCancel">取消</button>
+    </div>
+    <div class="note-box" style="margin-top:14px">
+      <b>推荐组合（都免费）：</b>① DeepSeek Key → 平台 <code>platform.deepseek.com</code>；② 阿里云百炼 Key → <code>bailian.console.aliyun.com</code>，模型名 <code>qwen-vl-max</code>（新用户每模型 100 万 Token / 90 天）。两个都填 + 路由选「智能自动」，系统自动分工。<br>
+      <b>原理：</b>你提问时，助理会把你的画像（专业、目标、进度、偏好）作为系统设定一起注入，成为真正「懂你」的专属大模型。自动路由下，带图片/视频自动用视觉模型，纯文字用文字模型。<br>
+      <b>隐私提示：</b>大模型模式下，提问内容与附件会联网发送到对应服务商；所有 Key 仅存于本设备，不经过任何第三方服务器。切勿在公用电脑上填写。
+    </div>
+  </div>`;
+};
+
+PAGES.custom = ()=>`
+  <div class="hero">
+    <div class="eyebrow">基于你的三个答案 · 定制升级</div>
+    <h2>先诊断，再发力；先筑底座，再定方向</h2>
+    <div class="motto">你没有告诉我要「冲多高」，但告诉了我<b>你从哪里出发</b>——这才是规划真正的起点。</div>
+    <div class="hero-tags">
+      <span class="hero-tag">学业位置：暂不清楚</span>
+      <span class="hero-tag">英语基础：偏弱</span>
+      <span class="hero-tag">职业倾向：两者并行</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/><path d="M9 22h6"/></svg>三条诊断 → 三条策略调整</h2>
+    <p class="sub">你的三个回答，分别改变了规划的起点、节奏和结构。</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${DIAG.map(d=>`<div style="display:grid;grid-template-columns:96px 1fr;gap:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface-2)">
+        <div><div style="font-size:11px;color:var(--ink-3)">${d.q}</div><div style="font-size:13px;font-weight:700;color:var(--brand-2);margin-top:2px">${d.a}</div></div>
+        <div><div style="font-size:13.5px;font-weight:700;color:var(--accent);margin-bottom:4px">→ ${d.point}</div><div style="font-size:12.5px;color:var(--ink-2);line-height:1.6">${d.detail}</div></div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>四年主线（定制版）</h2>
+    <p class="sub">每年一个主题，逐年收紧：诊断筑基 → 优势成型 → 方向决策 → 集中突破。点开每年查看具体任务。</p>
+    <div class="tabs" id="cTabs">
+      ${CUSTOM_PLAN.map((p,i)=>`<button class="tab ${i===0?'active':''}" data-c="${p.key}">${p.key} · ${p.theme}</button>`).join('')}
+    </div>
+    ${CUSTOM_PLAN.map((p,pi)=>`<div class="c-panel ${pi===0?'':'hidden'}" data-cp="${p.key}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px">
+        <div style="font-size:14px;font-weight:700;color:${p.color}">${p.theme} · ${p.term}</div>
+        <div style="font-size:12.5px;color:var(--ink-2)">年度焦点：<b>${p.focus}</b></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th style="width:112px">维度</th><th>具体行动</th></tr></thead>
+        <tbody>${p.items.map(it=>`<tr><td>${it[0]}</td><td style="color:var(--ink-2)">${it[1]}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>`).join('')}
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6L8 13.8 2 9.4h7.6z"/></svg>英语攻坚时间表</h2>
+      <p class="sub">针对「基础偏弱」——这是你近期最需要前置投入的一环。</p>
+      <div class="milestones">
+        ${ENGLISH_PLAN.map(e=>`<div class="ms"><span class="dot"></span><span class="when" style="width:96px">${e.when}</span><span class="what"><b>${e.t}</b><br><span style="color:var(--ink-2);font-size:12px">${e.d}</span></span></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>奖学金路线图</h2>
+      <p class="sub">针对「学业位置暂不清楚」——先测量，再定标，再攒加分。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th style="width:96px">步骤</th><th>行动</th></tr></thead>
+        <tbody>${SCHOLARSHIP_PATH.map(r=>`<tr><td>${r[0]}</td><td style="color:var(--ink-2)">${r[1]}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>双线分流决策表</h2>
+    <p class="sub">针对「两者并行」——大一大二共用底座，大三用真实体验做判断，大四不再两头下注。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:112px">判断维度</th><th>更偏向外贸行业</th><th>更偏向公务员</th></tr></thead>
+      <tbody>${SPLIT_TABLE.map(r=>`<tr><td>${r[0]}</td><td style="color:var(--ink-2)">${r[1]}</td><td style="color:var(--ink-2)">${r[2]}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="callout">共同底座 = 英语 + 国贸知识 + 数据分析 + 政策理解 + 写作表达 + 组织协调。这套能力两条路都用得上，所以大一大二的投入不会浪费。<b>公务员报考资格最终以具体职位表的专业目录、学历等条件为准。</b></div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>给内向的你：表达破局阶梯</h2>
+    <p class="sub">从乔哈里视窗看，你「文静是修养，不是怯懦」。你缺的不是社交，而是让实力被看见的通道。不必变外向，用「有准备的发言」一步步打开未知我。</p>
+    <div class="milestones">
+      ${[['现在—1个月','小组讨论中做一次有准备的总结发言（提前写稿）'],['1—3个月','每月一次3分钟主题表达，用PREP结构'],['3—6个月','在团队里主动汇报一次自己负责的成果'],['6—12个月','完成一次课堂/竞赛的正式展示'],['大二—大三','独立做专业报告汇报、参加模拟面试与答辩'],['大三—大四','商务沟通与正式面试中自然表达']].map(m=>`<div class="ms"><span class="dot"></span><span class="when" style="width:96px">${m[0]}</span><span class="what">${m[1]}</span></div>`).join('')}
+    </div>
+    <div class="note-box" style="margin-top:12px">用<b>专业度</b>建立自信：当你在某个领域足够强，发言就顺理成章。你的团队学习已被老师夸奖——那就是你最好的起点，把它变成「我负责的部分」，再讲出来。</div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>你的时间与实习偏好 · 已纳入</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:132px">你的偏好</th><th>系统里的安排</th></tr></thead>
+      <tbody>
+        <tr><td>每天投入不固定</td><td style="color:var(--ink-2)">用「周目标」代替「每日打卡」：英语看每周总时长、表达看每月次数，忙的那天不加码，周末补回即可。</td></tr>
+        <tr><td>冲突时尽量平衡</td><td style="color:var(--ink-2)">设优先级：学业与英语（硬门槛）＞ 专业成果 ＞ 实践实习 ＞ 表达训练。冲突时保前两项，其余顺延，不牺牲睡眠。</td></tr>
+        <tr><td>寒暑假愿意实习</td><td style="color:var(--ink-2)">三个暑假逐级加码：大一「初体验」→ 大二「对口实习」→ 大三「决定性实习」，正好衔接四年规划。</td></tr>
+      </tbody>
+    </table></div>
+  </div>`;
+
+PAGES.dash = ()=>{
+  const fy=fourYearStats(), p90=plan90Stats(), st=streak();
+  const assetTotal=Object.values(S.assets).reduce((a,b)=>a+b.length,0);
+  const doneToday = S.checkins.includes(todayKey());
+  return `
+  <div class="hero">
+    <div class="eyebrow">我的成长主线</div>
+    <h2>专业积累 &nbsp;→&nbsp; 能力展示 &nbsp;→&nbsp; 经验沉淀 &nbsp;→&nbsp; 价值创造</h2>
+    <div class="motto">专业实力为根 · <b>表达能力为翼</b> · 职业成就为目标</div>
+    <div class="hero-tags">
+      <span class="hero-tag">复合型国际商务与公共治理人才</span>
+      <span class="hero-tag">国际经济与贸易</span>
+      <span class="hero-tag">外贸 / 公务员 双线积累</span>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><div class="num">${fy.pct}<small>%</small></div><div class="lbl">四年规划完成度</div></div>
+    <div class="stat"><div class="ic o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div class="num">${st}<small>天</small></div><div class="lbl">表达训练连续打卡</div></div>
+    <div class="stat"><div class="ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/></svg></div><div class="num">${assetTotal}<small>项</small></div><div class="lbl">已积累成长资产</div></div>
+    <div class="stat"><div class="ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="num">${S.reviews.length}<small>篇</small></div><div class="lbl">复盘记录</div></div>
+  </div>
+
+  ${dailyCardHTML()}
+
+  <div class="two-col">
+    <div class="card">
+      <div class="sec-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>整体进度</h2></div>
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="112" height="112"><circle class="track" cx="56" cy="56" r="46"/><circle class="bar" id="ringBar" cx="56" cy="56" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+          <div class="txt"><b id="ringPct">0%</b><span>四年规划</span></div>
+        </div>
+        <div class="ring-info">
+          <h3>90天近期计划</h3>
+          <p>已完成 ${p90.done} / ${p90.total} 项</p>
+          <div class="barline"><i style="width:${p90.pct}%"></i></div>
+          <h3 style="margin-top:4px">四年成长任务</h3>
+          <p>已完成 ${fy.done} / ${fy.total} 项</p>
+          <div class="barline"><i style="width:${fy.pct}%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>今日行动</h2></div>
+      <div class="task-list">
+        <div class="task ${doneToday?'done':''}"><input type="checkbox" id="ckToday" ${doneToday?'checked':''}><label for="ckToday">完成一次观点表达训练（写下观点 + 理由）</label></div>
+        <div class="task"><input type="checkbox" disabled><label>英语学习 3—5 次中的一次</label></div>
+        <div class="task"><input type="checkbox" disabled><label>专业知识学习 2—3 次中的一次</label></div>
+        <div class="task"><input type="checkbox" disabled><label>为「五大资产」添加一条本周成果</label></div>
+      </div>
+      <div class="callout">不贪多，先做到一件：今天写下一个观点。点上面的勾选即可打卡。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6L8 13.8 2 9.4h7.6z"/></svg>30 岁愿景</h2>
+    <p class="sub">成为所在领域内具备专业判断力、独立解决问题能力和一定行业影响力的人。</p>
+    <div class="note-box">真正的影响力，是别人因为你的<b>专业能力</b>而愿意听取你的判断。行业影响力不一定是管理层或高职位——它可能意味着你在某类国际市场、产品或供应链领域拥有很强的专业能力；也可能意味着你在某个业务领域成为值得信赖的专家。</div>
+  </div>`;
+};
+
+PAGES.strategy = ()=>`
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>个人发展战略档案</h2>
+    <p class="sub">初始版本 · 2026年12月 · 持续更新</p>
+    <div class="two-col">
+      <div>
+        <table><tbody>
+          <tr><td>当前身份</td><td>厦门大学嘉庚学院大一学生，计划转入国际经济与贸易专业</td></tr>
+          <tr><td>个人特质</td><td>勤奋、内敛、礼貌平和、追求进步、重视机会</td></tr>
+          <tr><td>核心动机</td><td>证明自身能力、获得优秀成绩、实现经济独立、争取更多人生选择权</td></tr>
+          <tr><td>职业方向</td><td>国际贸易与外贸行业 / 国家公务员，大学期间双线积累</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <table><tbody>
+          <tr><td>核心矛盾</td><td>对未来期待高、愿意付出努力，但担心表达能力不足导致实力无法被看见</td></tr>
+          <tr><td>个人定位</td><td>国贸背景 + 商业实践、数据分析、政策理解、公共表达能力的复合型人才</td></tr>
+          <tr><td>30岁愿景</td><td>成为行业内具备专业能力、独立判断力和一定影响力的人</td></tr>
+          <tr><td>备注</td><td>公务员报考资格以具体职位表的专业目录、学历等条件为准</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6L8 13.8 2 9.4h7.6z"/></svg>大学核心目标</h2>
+    <div class="task-list">
+      ${['争取学校奖学金','建立扎实的专业和英语能力','积累有质量的竞赛、科研和实习经历','突破表达能力短板','毕业时具备较强的职业竞争力'].map(x=>`<div class="task"><span class="chk" style="cursor:default"></span><label>${x}</label></div>`).join('')}
+    </div>
+    <div class="callout">奖学金是重要目标，但不是衡量大学四年价值的唯一标准。绩点、项目成果、实习能力和职业方向要相互支撑。</div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.7 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>送给自己的话</h2>
+    <div class="note-box" style="font-size:13px">
+      <b>不要急着证明自己很优秀，而要持续积累让自己真正优秀的能力。</b><br><br>
+      · 保留你的勤奋，但提高学习效率。<br>
+      · 保留你的温和，但培养独立判断。<br>
+      · 保留你的内敛，但不再回避展示自己。<br>
+      · 保留你的野心，但学会用长期行动兑现它。
+    </div>
+  </div>`;
+
+PAGES.fouryear = ()=>{
+  const fy=fourYearStats();
+  return `
+  <div class="card">
+    <div class="sec-head">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>四年成长路径</h2>
+      <span class="tag" style="background:var(--brand-soft);color:var(--brand-2);padding:5px 12px;border-radius:100px;font-size:12px;font-weight:700">总进度 ${fy.done}/${fy.total}（${fy.pct}%）</span>
+    </div>
+    <p class="sub">专业 → 表达 → 实践 → 影响力。勾选你已完成的任务，进度会自动保存。</p>
+    <div class="tabs" id="fyTabs">
+      ${FOUR_YEAR.map((p,i)=>`<button class="tab ${i===0?'active':''}" data-fy="${p.key}">${p.key}</button>`).join('')}
+    </div>
+    ${FOUR_YEAR.map((p,pi)=>`<div class="phase fy-panel ${pi===0?'':'hidden'}" data-fyp="${p.key}">
+      <div class="phase-head"><span class="yr">${p.key}</span><div class="core">${p.core.replace('\n','<br>')}</div></div>
+      <div class="phase-body">
+        <div class="task-list">
+          ${p.tasks.map((t,i)=>{const id=p.key+'-'+i,on=!!S.tasks4yr[id];return `<div class="task ${on?'done':''}">
+            <input type="checkbox" id="fy-${id}" data-task="${id}" ${on?'checked':''}><label for="fy-${id}">${t}</label></div>`}).join('')}
+        </div>
+        <div class="phase-progress" data-prog="${p.key}"></div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+};
+
+PAGES.express = ()=>{
+  const todayDone = S.checkins.includes(todayKey());
+  const heat = lastDays(28);
+  return `
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>四种表达能力体系</h2>
+    <p class="sub">你缺的不是口才，而是一套完整的表达能力体系。表达训练不是改变性格，而是让自己拥有更多选择。</p>
+    <div class="ability-grid">
+      ${ABILITIES.map(a=>`<div class="ability"><div class="n">ABILITY ${a.n}</div><h4>${a.t}</h4><p>${a.d}</p></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>PREP 表达法</h2>
+    <p class="sub">课堂发言、项目汇报、面试都能用。不必说得漂亮，能完整表达一个观点就是进步。</p>
+    <div class="prep-row">
+      <div class="prep"><div class="L">P</div><div class="t">Point 观点</div><div class="d">先说结论：我认为这个方案值得优先考虑</div></div>
+      <div class="prep"><div class="L">R</div><div class="t">Reason 原因</div><div class="d">解释理由：因为它能降低实施成本</div></div>
+      <div class="prep"><div class="L">E</div><div class="t">Example 例子</div><div class="d">举例支撑：例如前期调研发现……</div></div>
+      <div class="prep"><div class="L">P</div><div class="t">Point 总结</div><div class="d">重申观点：因此建议优先采用这个方案</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>表达训练打卡</h2>
+    <p class="sub">连续 <b id="streakNum">${streak()}</b> 天 · 累计 <b id="checkinNum">${S.checkins.length}</b> 天。每天写下一个观点，用 PREP 结构。</p>
+    <div class="checkin-box">
+      <button class="btn primary" id="ckBtn" ${todayDone?'disabled':''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        ${todayDone?'今日已打卡':'完成今日打卡'}
+      </button>
+      <span style="font-size:12px;color:var(--ink-3)">最近 28 天：</span>
+    </div>
+    <div class="heat" id="heat">${heat.map(h=>`<i class="${h.on?'on':''} ${h.today?'today':''}" title="${h.d}"></i>`).join('')}</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>我的观点库</h2></div>
+    <p class="sub">记录每天的观点与理由——这是"思考表达"最直接的训练。</p>
+    <div class="input-row">
+      <select id="vpType"><option>思考表达</option><option>沟通表达</option><option>公众表达</option><option>专业表达</option></select>
+      <input id="vpTitle" placeholder="一句话观点（可选）">
+    </div>
+    <div class="input-row"><textarea id="vpBody" placeholder="写下你的观点 + 理由（试着用 PREP 结构：观点 → 原因 → 例子 → 总结）……"></textarea></div>
+    <div class="input-row" style="margin-bottom:16px"><button class="btn primary" id="vpAdd">保存观点</button></div>
+    <div class="records" id="vpList"></div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>表达能力成长指标</h2>
+    <div class="milestones">${MILESTONES.map(m=>`<div class="ms"><span class="dot"></span><span class="when">${m.w}</span><span class="what">${m.t}</span></div>`).join('')}</div>
+  </div>`;
+};
+
+PAGES.assets = ()=>`
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>五大成长资产</h2>
+    <p class="sub">大学四年不只积累证书，更要积累五种真正有价值的资产。随手记录，日积月累。</p>
+    <div class="asset-grid">
+      ${ASSETS.map(a=>`<div class="asset-card">
+        <div class="h"><b>${a.t}</b><span class="cnt" data-acnt="${a.k}">${S.assets[a.k].length} 项</span></div>
+        <div class="desc">${a.d}</div>
+        <div class="alist" data-alist="${a.k}"></div>
+        <div class="asset-add"><input data-ainput="${a.k}" placeholder="添加一项成果…"><button data-aadd="${a.k}" aria-label="添加">+</button></div>
+      </div>`).join('')}
+    </div>
+    <div class="callout">人际资产尤其重要：真正有价值的不是认识多少人，而是让别人了解你的能力、信任你的做事方式，并愿意与你合作。</div>
+  </div>`;
+
+PAGES.plan90 = ()=>{
+  const p=plan90Stats();
+  return `
+  <div class="card">
+    <div class="sec-head">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>接下来 90 天 · 五件事</h2>
+      <span class="tag" style="background:var(--accent-soft);color:var(--accent);padding:5px 12px;border-radius:100px;font-size:12px;font-weight:700">${p.done}/${p.total}（${p.pct}%）</span>
+    </div>
+    <p class="sub">不贪多，先完成这五件事。勾选后自动保存。</p>
+    <div class="task-list">
+      ${PLAN90.map(x=>{const on=!!S.plan90[x.key];return `<div class="task ${on?'done':''}"><input type="checkbox" id="p90-${x.key}" data-p90="${x.key}" ${on?'checked':''}><label for="p90-${x.key}"><b>${x.key}</b>　${x.task}</label></div>`}).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>每周行动框架</h2>
+    <p class="sub">不是硬性打卡，而是基本行动框架。课程忙时减少，假期增加专业与实习准备。</p>
+    <div class="task-list">
+      ${WEEKLY.map((w,i)=>{const on=!!S.weekly['w'+i];return `<div class="task ${on?'done':''}"><input type="checkbox" id="wk-${i}" data-week="w${i}" ${on?'checked':''}><label for="wk-${i}">${w}</label></div>`}).join('')}
+    </div>
+    <div class="callout">每周留一次复盘：检查目标完成情况，调整下一阶段计划。复盘记录可到「复盘日志」中保存。</div>
+  </div>`;
+};
+
+PAGES.career = ()=>`
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6L8 13.8 2 9.4h7.6z"/></svg>30 岁职业发展路线</h2>
+    <p class="sub">不要只追求职位，要追求不可替代性。把愿景拆成三个阶段。</p>
+    <div class="stage-grid">
+      ${STAGES.map(s=>`<div class="stage"><div class="top"><span class="age">${s.age}</span><b>${s.t}</b><div style="font-size:11.5px;opacity:.9;margin-top:3px">${s.goal}</div></div><ul>${s.list.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>双线能力积累对照</h2>
+    <p class="sub">现在不必过早限定为外贸业务员或公务员，保留两条道路的延展性。公务员报考资格以具体职位表为准。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>能力积累</th><th>外贸行业</th><th>公务员方向</th></tr></thead>
+      <tbody>${COMPARE.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="callout">行业影响力不一定意味着成为管理层或拥有很高的职位。真正的影响力，是别人因为你的专业能力而愿意听取你的判断。</div>
+  </div>`;
+
+let arSel=null;
+PAGES.archive = ()=>{
+  runAutoManagement(); // 进入档案页也确保已存档与总结
+  const months=Object.keys(S.monthlyReviews||{}).sort().reverse();
+  const days=Object.keys(S.dailyArchive||{}).sort().reverse();
+  const mk=monthKeyOf();
+  const curMk=(arSel&&months.indexOf(arSel)>=0)?arSel:(months[0]||mk);
+  const sum=S.monthlyReviews&&S.monthlyReviews[curMk];
+  const ico={checkin:'✓',task:'▣',viewpoint:'✎',asset:'◆',review:'◷',milestone:'★'};
+  return `
+  <div class="hero">
+    <div class="eyebrow">AUTO ARCHIVE · 系统自动运行</div>
+    <h2>你的每一天，都被悄悄记下来了</h2>
+    <div class="motto">每天自动存档 · <b>每月自动总结</b> · 下月方向自动分析 · 复盘日志自动写好</div>
+  </div>
+  <div class="note-box" style="margin-bottom:16px">这一切<b>不需要你动手</b>：只要照常使用系统，它会在你打开时自动把当天日报存档、汇总当月、写好月度复盘。你不做任何整理，也能留下完整的成长轨迹。</div>
+
+  <div class="card">
+    <div class="sec-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>月度大总结</h2>
+      ${months.length>1?`<select id="arMonth" class="fsel" style="max-width:150px">${months.map(m=>`<option value="${m}" ${m===curMk?'selected':''}>${monthLabel(m)}</option>`).join('')}</select>`:''}
+    </div>
+    ${sum?`
+      <div class="ms-banner"><span>${monthLabel(sum.month)} · 系统总结</span><b>${sum.stats.totalActs} 个成长动作</b></div>
+      <div class="ms-grid">
+        <div class="ms-cell"><b>${sum.stats.activeDays}</b><span>活跃天数</span></div>
+        <div class="ms-cell"><b>${sum.stats.checkinDays}</b><span>表达打卡天</span></div>
+        <div class="ms-cell"><b>${sum.stats.tasks}</b><span>完成任务</span></div>
+        <div class="ms-cell"><b>${sum.stats.assets+sum.stats.milestones}</b><span>沉淀成果</span></div>
+      </div>
+      <div class="ms-block"><div class="ms-title">本月亮点</div><div class="ms-tags">${sum.highlights.length?sum.highlights.map(h=>`<span>${esc(h)}</span>`).join(''):'<span>本月刚开始积累</span>'}</div></div>
+      <div class="ms-block"><div class="ms-title">下个月的努力方向 <em>系统分析</em></div><ol class="ms-dir">${sum.direction.map(d=>`<li>${esc(d)}</li>`).join('')}</ol></div>
+    `:'<div class="empty">本月还没有数据。照常使用系统几天，月度总结会自动出现在这里。</div>'}
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>每日存档</h2><span style="font-size:12px;color:var(--ink-3)">共 ${days.length} 天</span></div>
+    <p class="sub">每打开一次系统，当天的日报就自动存档一份。点开任意一天，可回看系统当时写的分析与建议。</p>
+    <div class="ar-timeline" id="arTimeline">
+      ${days.length?days.slice(0,60).map(d=>{
+        const a=S.dailyArchive[d];
+        return `<div class="ar-day"><div class="ar-dhead"><b>${d}</b><span>${a.n} 个动作</span></div>${a.n?`<div class="ar-items">${a.items.map(i=>`<span>${ico[i.k]||'•'} ${esc(i.t)}</span>`).join('')}</div>`:''}<div class="ar-analysis">${esc((a.analysis||'').split('明日建议')[0].trim())}</div></div>`;
+      }).join(''):'<div class="empty">还没有存档。打开总览页，系统会自动存下第一天。</div>'}
+    </div>
+  </div>`;
+};
+
+PAGES.review = ()=>`
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>复盘日志</h2>
+    <p class="sub">定期复盘是最容易被忽略、却最能拉开差距的习惯。记录做对了什么、要改进什么、下一步做什么。</p>
+    <div class="note-box" style="margin-bottom:16px">💡 <b>月度复盘已由系统自动写好</b>：每月结束时，系统会读取你当月的全部记录，自动生成一篇月度总结复盘（带「系统自动生成」标记），<b>不需要你自己整理</b>。下面你仍然可以手动补充周复盘或阶段复盘。</div>
+    <div class="input-row">
+      <select id="rvType"><option>周复盘</option><option>月复盘</option><option>阶段复盘</option></select>
+      <input id="rvTitle" placeholder="本周期主题（可选）">
+    </div>
+    <div class="input-row"><textarea id="rvGood" placeholder="✓ 做对了什么、有哪些收获……"></textarea></div>
+    <div class="input-row"><textarea id="rvImprove" placeholder="△ 哪里可以改进、遇到什么问题……"></textarea></div>
+    <div class="input-row"><textarea id="rvNext" placeholder="→ 下一个周期要做的 1—3 件事……"></textarea></div>
+    <div class="input-row" style="margin-bottom:16px"><button class="btn primary" id="rvAdd">保存复盘</button></div>
+    <div class="records" id="rvList"></div>
+  </div>`;
+
+PAGES.data = ()=>{
+  const g=ghCfg();
+  return `
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>GitHub 云同步 · 手机电脑实时同步</h2>
+    <p class="sub">把你的数据存到 GitHub 仓库的一个 JSON 文件里，手机和电脑读写同一份——彻底告别手动搬数据。</p>
+    <div class="note-box">
+      <b>强烈建议用「私有仓库 (Private)」</b>：这样只有你自己（凭 Token）能读写数据文件，别人即使拿到仓库链接也看不到你的记录。<br>
+      <b>Token 权限</b>：创建时勾选 <b>repo</b>（或细粒度 token 的 Contents: read and write）。Token 只保存在本设备浏览器，不经过任何第三方服务器——但仍请勿在公用电脑上填写。
+    </div>
+    <div class="cfg-grid" style="margin-top:14px">
+      <div><label>用户名 / Owner</label><input id="ghOwner" placeholder="如 your-name" value="${esc(g.owner||'')}"></div>
+      <div><label>仓库名 / Repo</label><input id="ghRepo" placeholder="如 my-growth-data" value="${esc(g.repo||'')}"></div>
+      <div><label>分支（默认 main）</label><input id="ghBranch" placeholder="main" value="${esc(g.branch||'main')}"></div>
+      <div><label>数据文件路径</label><input id="ghPath" placeholder="growth-data.json" value="${esc(g.path||'growth-data.json')}"></div>
+      <div class="cfg-full"><label>Personal Access Token</label><input id="ghToken" type="password" placeholder="ghp_... 或 github_pat_..." value="${esc(g.token||'')}"></div>
+      <div class="cfg-full" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label style="margin:0;display:flex;align-items:center;gap:7px"><input type="checkbox" id="ghAuto" ${g.autoPush?'checked':''} style="width:auto"> 每次改动后自动上传（省去手动点上传）</label>
+      </div>
+    </div>
+    <div class="data-actions" style="margin-top:14px">
+      <button class="btn ghost" id="ghSave">保存配置</button>
+      <button class="btn ghost" id="ghTestBtn">测试连接</button>
+      <button class="btn primary" id="ghPush"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5M12 5v14"/></svg>上传本机 → 云端</button>
+      <button class="btn ghost" id="ghPull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5 5-5-5M12 3v12"/></svg>拉取云端 → 本机</button>
+    </div>
+    <div id="ghStatus" style="margin-top:12px;font-size:12px;color:var(--ink-2)">
+      ${g.lastSync?'上次同步：'+esc(new Date(g.lastSync).toLocaleString('zh-CN')):'尚未同步过。'}
+      ${ghReady()?'':'<span style="color:var(--accent)"> · 请填完 Owner、仓库名和 Token 后保存。</span>'}
+    </div>
+    <div class="callout"><b>日常用法：</b>在一台设备（如电脑）上记完，点「上传」；到手机上打开同一链接，点「拉取」即可看到最新数据。开启「自动上传」后，每次改动会自动同步到云端，另一台设备只需点「拉取」。反过来在手机上记也一样。<b>建议先在一台设备上传作为初始版本。</b></div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>本地数据管理</h2>
+    <p class="sub">你的数据默认只保存在当前浏览器中，建议定期导出备份，换设备或清理浏览器前尤其要记得。</p>
+    <div class="note-box">
+      <b>隐私说明：</b>本系统完全离线运行，不联网、不上传、不需要账号。数据（打卡、任务勾选、观点、资产、复盘）仅存储在本设备的浏览器本地存储中。<b>只有你自己能看到。</b>
+    </div>
+    <div class="data-actions" style="margin-top:16px">
+      <button class="btn primary" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>导出备份</button>
+      <button class="btn ghost" id="importBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复</button>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+      <button class="btn danger" id="clearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>清空数据</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>使用说明</h2>
+    <div class="note-box">
+      · <b>总览</b>：一眼看全局进度与今日行动。<br>
+      · <b>四年规划 / 90天计划</b>：勾选已完成的任务，进度自动统计。<br>
+      · <b>表达训练</b>：每天打卡 + 记录观点，系统帮你算连续天数。<br>
+      · <b>五大资产</b>：随时添加成果，积累你的竞争力证据。<br>
+      · <b>复盘日志</b>：周/月复盘，记录做对、改进、下一步。<br>
+      · 每次录入后数据会立即保存到本设备，无需担心丢失（但清理浏览器数据会清除，请定期导出备份）。
+    </div>
+  </div>`;
+};
+
+/* ============================================================
+   GitHub 云同步引擎 —— 把数据存成仓库里的 JSON 文件，多设备读写同一份
+   ============================================================ */
+function ghCfg(){return S.github||DEFAULT.github;}
+function ghReady(){const g=ghCfg();return !!(g.owner.trim()&&g.repo.trim()&&g.token.trim());}
+// UTF-8 安全的 base64（中文不乱码）
+function utf8ToB64(str){return btoa(String.fromCharCode(...new TextEncoder().encode(str)));}
+function b64ToUtf8(b64){const bin=atob(b64.replace(/\s/g,''));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes);}
+function syncPayload(){
+  // 只同步业务数据，不含 github token 配置本身
+  const {github,...rest}=S;
+  return JSON.stringify({_app:'pgs',_savedAt:new Date().toISOString(),data:rest},null,2);
+}
+function ghApi(path,opts={}){
+  const g=ghCfg();
+  return fetch(`https://api.github.com${path}`,{
+    method:opts.method||'GET',
+    headers:{
+      'Accept':'application/vnd.github+json',
+      'Authorization':`Bearer ${g.token.trim()}`,
+      'X-GitHub-Api-Version':'2022-11-28',
+      ...(opts.body?{'Content-Type':'application/json'}:{})
+    },
+    body:opts.body?JSON.stringify(opts.body):undefined
+  });
+}
+async function ghRead(){
+  const g=ghCfg();
+  if(!ghReady())throw new Error('请先填写仓库信息和 Token');
+  const path=`/repos/${encodeURIComponent(g.owner.trim())}/${encodeURIComponent(g.repo.trim())}/contents/${encodeURIComponent(g.path.trim())}`;
+  const res=await ghApi(`${path}?ref=${encodeURIComponent(g.branch.trim()||'main')}`);
+  if(res.status===404)return{exists:false};
+  if(!res.ok){const t=await res.text();throw new Error('读取失败 '+res.status+'：'+t.slice(0,140));}
+  const j=await res.json();
+  return{exists:true,sha:j.sha,content:JSON.parse(b64ToUtf8(j.content))};
+}
+async function ghWrite(){
+  const g=ghCfg();
+  if(!ghReady())throw new Error('请先填写仓库信息和 Token');
+  const path=`/repos/${encodeURIComponent(g.owner.trim())}/${encodeURIComponent(g.repo.trim())}/contents/${encodeURIComponent(g.path.trim())}`;
+  // 先读取拿 sha（更新已有文件需要）
+  let sha=null;
+  const cur=await ghApi(`${path}?ref=${encodeURIComponent(g.branch.trim()||'main')}`);
+  if(cur.ok){const cj=await cur.json();sha=cj.sha;}
+  else if(cur.status!==404){const t=await cur.text();throw new Error('检查文件失败 '+cur.status+'：'+t.slice(0,140));}
+  const body={message:'更新个人成长管理系统数据 '+new Date().toISOString().slice(0,16).replace('T',' '),content:utf8ToB64(syncPayload()),branch:(g.branch.trim()||'main')};
+  if(sha)body.sha=sha;
+  const res=await ghApi(path,{method:'PUT',body});
+  if(!res.ok){const t=await res.text();throw new Error('上传失败 '+res.status+'：'+t.slice(0,140));}
+  S.github.lastSync=new Date().toISOString();save();
+  return true;
+}
+async function ghPull(){
+  const r=await ghRead();
+  if(!r.exists)throw new Error('云端还没有数据文件，请先点「上传到云端」');
+  const payload=r.content;
+  if(!payload||payload._app!=='pgs'||!payload.data)throw new Error('云端文件格式不正确');
+  S=migrateChats({...structuredClone(DEFAULT),...payload.data,github:ghCfg()},payload.data);
+  S.github.lastSync=new Date().toISOString();save();
+  return true;
+}
+async function ghTest(){
+  const g=ghCfg();
+  const res=await ghApi(`/repos/${encodeURIComponent(g.owner.trim())}/${encodeURIComponent(g.repo.trim())}`);
+  if(!res.ok){const t=await res.text();throw new Error('连接失败 '+res.status+'：'+t.slice(0,140));}
+  const j=await res.json();
+  return{name:j.full_name,private:j.private,default_branch:j.default_branch};
+}
+async function autoPush(){
+  const g=ghCfg();
+  if(g.autoPush&&ghReady()){
+    try{await ghWrite();}catch(e){/* 静默失败，不打断用户操作 */}
+  }
+}
+
+/* helpers */
+/* ============================================================
+   自动日报引擎：系统默默记录你的每个动作，自动聚合成"今天完成了什么"+分析
+   ============================================================ */
+function logAct(type,text){
+  S.activityLog=S.activityLog||[];
+  S.activityLog.unshift({ts:Date.now(),date:todayKey(),type,text});
+  if(S.activityLog.length>1500)S.activityLog.length=1500; // 防止无限增长
+  // 不在此处 save()，由各调用点的 save() 统一触发（含自动上传），避免重复写入
+}
+function actsOn(t){ return (S.activityLog||[]).filter(a=>a.date===t); }
+function reportFor(t){
+  const acts=actsOn(t);
+  const doneToday=(S.checkins||[]).includes(t);
+  const vp=(S.viewpoints||[]).filter(v=>v.date===t).length;
+  const rv=(S.reviews||[]).filter(r=>r.date===t).length;
+  const as=Object.values(S.assets||{}).reduce((n,arr)=>n+arr.filter(a=>a.date===t).length,0);
+  const ms=(S.milestones||[]).filter(m=>m.created===t||m.date===t).length;
+  const taskActs=acts.filter(a=>a.type==='task'&&/^完成：/.test(a.text));
+  const items=[];
+  if(doneToday) items.push({k:'checkin',t:'完成表达训练打卡',d:'写下观点并用 PREP 结构表达'});
+  taskActs.forEach(a=>items.push({k:'task',t:a.text.replace(/^完成：/,''),d:'推进计划任务'}));
+  if(vp) items.push({k:'viewpoint',t:`写下 ${vp} 条观点`,d:'训练思考表达'});
+  if(as) items.push({k:'asset',t:`新增 ${as} 项成长资产`,d:'把成果沉淀为证据'});
+  if(rv) items.push({k:'review',t:`完成 ${rv} 篇复盘`,d:'做对/改进/下一步'});
+  if(ms) items.push({k:'milestone',t:`记录 ${ms} 笔成长历程`,d:'按时间留下足迹'});
+  return {date:t,items,n:items.length,hasCheckin:doneToday,taskCount:taskActs.length,vp,rv,as,ms};
+}
+function todayReport(){ return reportFor(todayKey()); }
+function genDailyAnalysis(){
+  const r=todayReport(), st=streak(), fy=fourYearStats(), p90=plan90Stats();
+  let a='';
+  if(r.n===0){
+    a='今天系统还没有捕捉到你的动作。别有压力——哪怕只是写下一条观点、勾选一项小任务，也是在给未来的自己攒证据。现在最值得做的一件事：打开「表达训练」写下一个观点。';
+  }else{
+    a=`今天你留下了 ${r.n} 个成长动作`;
+    if(r.hasCheckin) a+=`，表达训练连续第 ${st} 天，习惯正在成形`;
+    if(r.taskCount) a+=`，推进了 ${r.taskCount} 项计划任务`;
+    if(r.vp) a+=`，用文字梳理了 ${r.vp} 个想法`;
+    if((r.ms||0)+(r.as||0)) a+=`，把 ${(r.ms||0)+(r.as||0)} 份成果沉淀成了资产`;
+    a+='。';
+    if(st>=7) a+=' 连续打卡超过一周，这是很扎实的积累，继续保持。';
+    else if(st>=3) a+=' 连续三天已经说明你开始了，第四天最关键。';
+  }
+  const tips=[];
+  if(!r.hasCheckin) tips.push('写一条观点并完成表达打卡（哪怕只有两句）');
+  if(fy.pct<15) tips.push('完成「90天计划」里的一次学业基线诊断，把模糊变确定');
+  tips.push('英语 20 分钟（词汇/真题），基础弱更要细水长流');
+  tips.push('遇到值得记的事，随手在「大学成长历程」记一笔');
+  a+='\n\n明日建议：\n'+tips.slice(0,3).map((x,i)=>`${i+1}. ${x}`).join('\n');
+  return a;
+}
+function dailyCardHTML(){
+  const r=todayReport(), analysis=genDailyAnalysis();
+  const dateLabel=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
+  const ico={checkin:'✓',task:'▣',viewpoint:'✎',asset:'◆',review:'◷',milestone:'★'};
+  const col={checkin:'#1c5b50',task:'#3f628f',viewpoint:'#b8892b',asset:'#2f8f6b',review:'#7a5ba8',milestone:'#c0563f'};
+  const apiOn=S.aiConfig&&S.aiConfig.mode==='api'&&S.aiConfig.apiKey;
+  return `
+  <div class="daily-card">
+    <div class="dc-head">
+      <div><div class="dc-eyebrow">今日成长日报 · 系统自动分析</div><h2>${dateLabel} · 你今天做了什么</h2></div>
+      <span class="dc-badge">${r.n} 个动作</span>
+    </div>
+    <div class="dc-body">
+      <div class="dc-left">
+        <div class="dc-label">今天完成</div>
+        ${r.n?r.items.map(i=>`<div class="dc-item"><span class="dc-ic" style="background:${col[i.k]||'#1c5b50'}">${ico[i.k]||'•'}</span><span><b>${esc(i.t)}</b><em>${esc(i.d)}</em></span></div>`).join('')
+          :'<div class="dc-empty">还没有记录。去「表达训练」写一条观点，或勾选一项小任务，日报会自动更新。</div>'}
+        <div class="dc-note">以上由系统读取你的打卡、任务、记录自动生成，<b>无需手动输入</b>。你只需照常使用系统，它替你总结。</div>
+      </div>
+      <div class="dc-right">
+        <div class="dc-label">系统分析</div>
+        <div class="dc-analysis" id="dcAnalysis">${esc(analysis)}</div>
+        <div class="dc-actions">
+          <button class="btn ghost sm" id="dcCopy">复制日报</button>
+          <button class="btn ghost sm" id="dcAi">${apiOn?'✦ AI 深度分析':'✦ AI 深度分析（需配置）'}</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+async function dcDeepAnalysis(){
+  const cfg=S.aiConfig||DEFAULT.aiConfig;
+  if(!(cfg.mode==='api'&&cfg.apiKey)){toast('请先在「我的 AI 助理 → 设置」里开启大模型模式');return;}
+  const box=$('#dcAnalysis'); if(!box)return;
+  const old=box.textContent; box.textContent='✦ AI 正在分析你今天的成长…';
+  const r=todayReport();
+  const q=`请根据我今天的成长数据，做一段温暖、具体、不说教的点评，并给出明天最重要的1个行动建议。控制在120字以内。\n\n今天完成：${r.items.map(i=>i.t).join('、')||'暂无记录'}\n表达连续打卡：${streak()}天\n四年规划完成度：${fourYearStats().pct}%`;
+  try{
+    const p=PROVIDERS[cfg.provider]||PROVIDERS.deepseek;
+    const url=(cfg.provider==='custom'&&cfg.baseUrl)?cfg.baseUrl.replace(/\/$/,'')+'/chat/completions':p.url;
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},
+      body:JSON.stringify({model:cfg.model||p.model,messages:[{role:'system',content:myProfile()},{role:'user',content:q}],temperature:0.7})});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const d=await res.json();
+    box.textContent=d.choices?.[0]?.message?.content||old;
+  }catch(e){ box.textContent=old+'\n\n（AI 分析失败：'+e.message+'）'; }
+}
+/* ---------- 自动存档 · 月度总结 · 自动生成复盘 ---------- */
+function monthKeyOf(dateStr){ return (dateStr||todayKey()).slice(0,7); }
+function monthLabel(mk){ const [y,m]=mk.split('-'); return `${y}年${Number(m)}月`; }
+function archiveToday(){
+  S.dailyArchive=S.dailyArchive||{};
+  const t=todayKey();
+  const r=reportFor(t);
+  const analysis=genDailyAnalysis();
+  const old=S.dailyArchive[t];
+  // 内容无变化则不重复写入，避免频繁保存
+  if(old && old.n===r.n && old.analysis===analysis) return false;
+  S.dailyArchive[t]={date:t,items:r.items,n:r.n,analysis,generatedAt:new Date().toISOString()};
+  save();
+  return true;
+}
+// 汇总某月的存档与原始数据，生成月度大总结
+function buildMonthSummary(mk){
+  const days=Object.keys(S.dailyArchive||{}).filter(k=>k.startsWith(mk+'-')).sort();
+  let totalActs=0,checkinDays=0,withAction=0;
+  days.forEach(d=>{ const a=S.dailyArchive[d]; totalActs+=a.n||0; if(a.items&&a.items.some(i=>i.k==='checkin'))checkinDays++; if(a.n>0)withAction++; });
+  // 用原始数据兜底（避免某天没打开系统导致漏存）
+  const rawCheckins=(S.checkins||[]).filter(d=>d.startsWith(mk+'-'));
+  const rawVp=(S.viewpoints||[]).filter(v=>(v.date||'').startsWith(mk+'-')).length;
+  const rawRv=(S.reviews||[]).filter(r=>(r.date||'').startsWith(mk+'-')).length;
+  const rawAsset=Object.values(S.assets||{}).reduce((n,arr)=>n+arr.filter(a=>(a.date||'').startsWith(mk+'-')).length,0);
+  const rawMs=(S.milestones||[]).filter(m=>(m.date||m.created||'').startsWith(mk+'-')).length;
+  const rawTasks=(S.activityLog||[]).filter(a=>(a.date||'').startsWith(mk+'-')&&a.type==='task'&&/^完成：/.test(a.text)).length;
+  const stats={
+    activeDays:Math.max(withAction,new Set([...rawCheckins]).size),
+    checkinDays:Math.max(checkinDays,rawCheckins.length),
+    viewpoints:rawVp,reviews:rawRv,assets:rawAsset,milestones:rawMs,tasks:rawTasks,
+    totalActs:Math.max(totalActs,rawCheckins.length+rawVp+rawRv+rawAsset+rawMs+rawTasks)
+  };
+  const highlights=[];
+  if(stats.checkinDays) highlights.push(`表达训练打卡 ${stats.checkinDays} 天`);
+  if(stats.viewpoints) highlights.push(`写下 ${stats.viewpoints} 条观点`);
+  if(stats.tasks) highlights.push(`推进 ${stats.tasks} 项计划任务`);
+  if(stats.assets) highlights.push(`沉淀 ${stats.assets} 项成长资产`);
+  if(stats.milestones) highlights.push(`记录 ${stats.milestones} 笔成长历程`);
+  if(stats.reviews) highlights.push(`完成 ${stats.reviews} 篇复盘`);
+  const direction=genNextDirection(mk,stats);
+  return {month:mk,stats,highlights,direction,days:days.length,generatedAt:new Date().toISOString()};
+}
+// 根据当月数据 + 用户画像，分析下个月的努力方向
+function genNextDirection(mk,st){
+  const d=[];
+  if(st.checkinDays<12) d.push('表达训练：把打卡变成日常，下月目标 ≥15 天——从"敢写"过渡到"敢说"，每次打卡后试着读出声。');
+  else d.push('表达训练：节奏已经稳了，下月做一次 3 分钟主题汇报，把文字表达升级为口头表达。');
+  if(st.viewpoints<8) d.push('思考表达：每周至少 2 条观点，坚持用 PREP 结构，练"心里有想法就能说清楚"。');
+  if(st.assets<4) d.push('资产积累：把课程作业、竞赛、课堂展示整理进五大资产，为求职攒下真实证据。');
+  if(st.milestones<2) d.push('成长历程：本月记录偏少，下月每完成一件值得记住的事就随手记一笔。');
+  if(st.tasks<5) d.push('计划推进：90 天计划与四年任务别停，下月至少再推进 5 项。');
+  d.push('英语：四级基础偏弱，每天 20 分钟词汇 + 每周 1 套真题，寒假是集中攻坚窗口。');
+  d.push('学业：确认专业排名基线，读透奖学金评定细则，把绩点这主体稳住。');
+  return d.slice(0,5);
+}
+// 月度总结时自动生成一篇复盘日志写入 reviews（标记系统生成，避免重复）
+function ensureAutoReview(mk,summary){
+  S.reviews=S.reviews||[];
+  const exist=S.reviews.find(r=>r.autoMonth===mk);
+  if(exist) return false;
+  const good=summary.highlights.length?summary.highlights.join('；'):'本月刚开始积累，重要的是已经启程';
+  const imp=summary.stats.checkinDays<12?'打卡频率还可以更高，连续性是下月重点':(summary.stats.milestones<2?'成长记录偏少，记得随手记一笔':'整体稳步推进，保持节奏');
+  S.reviews.unshift({
+    date:todayKey(), type:'月度总结（系统生成）', title:monthLabel(mk)+' 成长总结',
+    good, imp, next:summary.direction.join(' '), autoMonth:mk, auto:true
+  });
+  save();
+  return true;
+}
+// 打开系统时统一触发：存档今日 + 生成/刷新当月总结 + 自动生成复盘
+function runAutoManagement(){
+  archiveToday();
+  const mk=monthKeyOf();
+  S.monthlyReviews=S.monthlyReviews||{};
+  const summary=buildMonthSummary(mk);
+  const old=S.monthlyReviews[mk];
+  if(!old || JSON.stringify(old.stats)!==JSON.stringify(summary.stats)){
+    S.monthlyReviews[mk]=summary; save();
+  }
+  ensureAutoReview(mk,summary);
+}
+function lastDays(n){ const out=[],set=new Set(S.checkins),now=new Date(); for(let i=n-1;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=localKey(d);out.push({d:k,on:set.has(k),today:i===0});} return out; }
+
+/* ============================================================
+   NAVIGATION & BINDING
+   ============================================================ */
+const TITLES={
+  dash:['总览驾驶舱','你的成长，由你自己记录。'],
+  strategy:['战略档案','定位、愿景、核心矛盾与送给自己的话。'],
+  fouryear:['四年规划','专业 → 表达 → 实践 → 影响力，逐年推进。'],
+  express:['表达训练','专业实力为根，表达能力为翼。'],
+  assets:['五大资产','积累真正有价值的竞争力证据。'],
+  plan90:['90天计划','先不过度贪多，把近期过好。'],
+  career:['职业路线','30岁愿景的三阶段路线与双线能力。'],
+  archive:['成长档案','每天自动存档 · 每月大总结 · 下月方向，全部系统生成。'],
+  review:['复盘日志','定期复盘，是拉开差距的关键习惯。'],
+  data:['数据管理','数据只在你自己设备上，记得定期备份。'],
+  custom:['定制四年规划','基于你的三个答案：学业待测、英语偏弱、双线并行。'],
+  ai:['我的 AI 助理','懂你全部情况的专属助理 · 支持升级为大模型对话。'],
+  journey:['大学成长历程','按时间记录每一次努力，一键生成求职作品集。']
+};
+let current='dash';
+function render(page){
+  current=page;
+  if(page==='dash') runAutoManagement();   // 打开总览即自动存档+月度总结+生成复盘
+  $('#pageTitle').textContent=TITLES[page][0];
+  $('#pageSub').textContent=TITLES[page][1];
+  $('#pages').innerHTML=PAGES[page]();
+  bindPage(page);
+  if(page==='dash') drawRing();
+  $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  closeSidebar();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function drawRing(){
+  const pct=fourYearStats().pct, bar=$('#ringBar');
+  if(bar){ bar.style.strokeDashoffset = 289 - 289*pct/100; $('#ringPct').textContent=pct+'%'; }
+}
+
+/* ============================================================
+   专属 AI 助理引擎
+   ============================================================ */
+function myProfile(){
+  const fy=fourYearStats(),p90=plan90Stats();
+  const assetTotal=Object.values(S.assets).reduce((a,b)=>a+b.length,0);
+  return `你是「个人成长管理系统」里为用户专属打造的 AI 助理。用户画像：
+- 厦门大学嘉庚学院大一学生，上学期读城乡规划，下学期转入国际经济与贸易专业。
+- 性格：勤奋、内敛、礼貌平和、有野心但不擅长表达；乔哈里视窗显示外柔内刚、渴望被看见。
+- 核心矛盾：对未来期待高、愿意努力，但担心表达能力不足导致实力不被看见。
+- 目标：既拿学校奖学金，又积累实习经验；对未来做外贸行业与公务员双线积累，大三再分流。
+- 已知短板：英语基础偏弱（正准备四级）；学业位置暂不清楚（需先诊断）。
+- 现有资源：参与老师团队学习（常被夸奖）、学生就业创业促进会、大学生创新产业大赛。
+- 时间偏好：每天额外投入不固定；冲突时尽量平衡；寒暑假愿意实习。
+- 实时数据：四年规划完成 ${fy.done}/${fy.total}（${fy.pct}%），90天计划 ${p90.done}/${p90.total}，表达打卡 ${S.checkins.length} 天（连续 ${streak()} 天），资产 ${assetTotal} 项，复盘 ${S.reviews.length} 篇。
+请以高级助理身份回答，语气专业、温暖、具体、可执行；多用结构化要点；不说空话；涉及机会时帮用户判断是否值得投入。用简体中文。
+重要交互规则：用户是在手机上操作，不喜欢打字。每当你回答完、需要用户继续提供信息或选择下一步时，请在回复最后另起一段，严格按下面格式给出 2-4 个可点击选项（系统会把它们变成按钮）：
+<<<选项
+选项A文字
+选项B文字
+选项C文字
+>>>
+选项文字要简短具体（10字以内），代表用户可能的下一步。若回答已完结、无需用户再操作，则不要输出选项块。`;
+}
+
+// ===== 选择式引导流程控制 =====
+function handleGuideAction(action){
+  if(action==='type'){const inp=$('#aiInput');if(inp){inp.focus();inp.placeholder='输入你想问的……';}toast('直接在下方输入即可');return;}
+  const flow=GUIDE_FLOW[action];if(!flow)return;
+  GUIDE_STATE={key:action,idx:0,answers:[]};
+  pushGuideStep();
+}
+function pushGuideStep(){
+  if(!GUIDE_STATE)return;
+  const flow=GUIDE_FLOW[GUIDE_STATE.key],st=flow.steps[GUIDE_STATE.idx];
+  chatMsgs().push({role:'assistant',content:'好的，我们一步步来（'+flow.title+'）\n\n'+(GUIDE_STATE.idx+1)+'/'+flow.steps.length+' · '+st.q,opts:st.opts.map(o=>({label:o.label,send:o.v,guideNext:true}))});
+  touchChat();save();renderChat();
+  const box=$('#aiMsgs');if(box)box.scrollTop=box.scrollHeight;
+}
+// 选项点击后：如果是引导流程的下一步，记录答案并推进，不直接当普通问题发送
+function handleGuideAnswer(val){
+  if(GUIDE_STATE&&GUIDE_STATE.key){
+    GUIDE_STATE.answers.push(val);
+    GUIDE_STATE.idx++;
+    const flow=GUIDE_FLOW[GUIDE_STATE.key];
+    if(GUIDE_STATE.idx<flow.steps.length){pushGuideStep();return true;}
+    const finalText=flow.build(GUIDE_STATE.answers);
+    GUIDE_STATE=null;
+    // 流程结束：清除引导步骤消息上的按钮，避免旧按钮被重复点击导致错乱
+    chatMsgs().forEach(m=>{if(m.opts){m.opts=m.opts.filter(o=>!o.guideNext);if(!m.opts.length)delete m.opts;}});
+    save();
+    // 以用户身份记下这次"填表式"回答，再走正常发送流程
+    sendChat(finalText);
+    return true;
+  }
+  return false;
+}
+// 本地智能引擎：基于用户数据与内置知识，离线回答
+function localReply(q){
+  const s=q.toLowerCase();
+  const fy=fourYearStats(),p90=plan90Stats();
+  const has=(...ks)=>ks.some(k=>s.includes(k));
+
+  if(has('进度','完成','怎么样','多少','状态','复盘')){
+    return `📊 你的实时成长进度\n\n· 四年规划：${fy.done}/${fy.total} 项（${fy.pct}%）\n· 90天计划：${p90.done}/${p90.total} 项（${p90.pct}%）\n· 表达训练打卡：累计 ${S.checkins.length} 天，连续 ${streak()} 天\n· 成长资产：${Object.values(S.assets).reduce((a,b)=>a+b.length,0)} 项\n· 复盘日志：${S.reviews.length} 篇\n\n${fy.pct<15?'你现在还在起步阶段，这很正常。建议先完成「90天计划」里的前两件——做一次学业基线诊断、把四级词汇背起来，先把最难的两块地基打稳。':'已经在稳步推进了。记得每周留一次复盘，把做对的、要改的、下一步写下来，复利会慢慢显现。'}`;
+  }
+  if(has('四级','六级','英语','单词','听力')){
+    return `🇬🇧 关于英语（你的基础偏弱，这是近期第一风险点）\n\n核心判断：基础弱不怕，怕的是节奏太散。你要的是「高频重复 + 抓住寒假窗口」。\n\n1. 现在—寒假前（止血打底）\n　· 每天词汇 30—40 个，用 APP 打卡，重点是反复过，不是一次记住\n　· 每天一篇精听（听写+跟读），补语法主干\n2. 大一寒假（关键窗口）\n　· 每天 2—3 小时：词汇一轮、真题阅读、听力精听、背写作模板\n　· 开学前做 2 套真题摸底\n3. 大一下：每周 1—2 套真题，目标本学期过四级\n4. 暑假衔接六级，大二上通过\n\n提醒：别把英语当「每天必须学」，改成「每周总时长达标」，忙的那天不加码，周末补回——符合你时间不固定的特点。`;
+  }
+  if(has('奖学金','绩点','排名','综测','学业')){
+    return `🏅 奖学金四步法（你的学业位置暂不清楚，所以先诊断）\n\n第1步 测量：拿到大一上成绩单，算清绩点与专业排名区间，建立基线。这是所有目标的前提。\n第2步 读规则：精读奖学金与综测评定细则——绩点占多少、哪些竞赛/项目/证书加分、转专业后如何认定。\n第3步 定阶梯目标：先稳住中上，再冲前30%、前15%，不喊空口号。\n第4步 攒加分：有意识地补综测项——专业竞赛、大创项目、学生组织贡献、英语证书。\n\n原则：绩点是主体、综测是杠杆。奖学金重要，但别用它单一衡量自己——实习和表达不计入奖学金，却决定长期竞争力，两者都要。`;
+  }
+  if(has('竞赛','实习','机会','值得','参加',' Judging','要不要','选择')){
+    return `⚖️ 机会评估框架（以后任何竞赛/实习丢给我，我帮你判断）\n\n我会从五个维度帮你看：\n1. 专业性：是否贴合国贸/英语/数据等共同底座？\n2. 成果产出：能否留下可写进简历的具体成果（报告、名次、项目）？\n3. 时间成本：会不会挤占学业与英语这两块硬门槛？\n4. 双线匹配：对外贸、公考两条路是否至少有一条加分？\n5. 表达锻炼：能否顺带练到你的短板（汇报、展示）？\n\n判断标准：五维里命中 3 项以上值得投入；只命中 1—2 项、又要花大量时间的，果断放弃。\n\n你可以直接把具体机会告诉我（名称、时间投入、要做什么），我按这个框架给你结论。`;
+  }
+  if(has('表达','内向','不敢','发言','说话','社交','自信','展示')){
+    return `🎤 表达破局（针对你的内向，不是让你变外向）\n\n乔哈里视窗里，你的「文静是修养，不是怯懦」。你缺的不是社交，是让实力被看见的通道。用「有准备的发言」一步步来：\n\n· 现在—1个月：小组讨论里做一次总结发言，提前写稿\n· 1—3个月：每月一次 3 分钟主题表达，用 PREP 结构（观点→原因→例子→总结）\n· 3—6个月：汇报一次自己负责的成果\n· 大二—大三：专业报告汇报、模拟面试、答辩\n\n关键心法：用专业度建立自信。你被老师夸奖的团队学习就是起点——把它变成「我负责的部分」再讲出来，就顺理成章了。`;
+  }
+  if(has('外贸','公务员','公考','职业','方向','国考','省考','分流','适合')){
+    return `🧭 外贸 vs 公务员（你选择两者并行，现在不必二选一）\n\n大一大二：建共同底座——英语、国贸知识、数据分析、政策理解、写作表达、组织协调。这套能力两条路都用得上，投入不会浪费。\n\n大三做分流测试：\n· 用一段对口实习感受「外贸的成就感」\n· 用系统备考感受「公考的投入感」\n· 结合兴趣、能力匹配、家庭与地域因素判断\n\n大三下确定主攻，大四不再两头下注。\n\n提醒：公务员报考资格最终以具体职位表的专业目录、学历等条件为准，务必以官方公告为准。`;
+  }
+  if(has('今天','现在该','做什么','计划','行动')){
+    return `✅ 今天可以做的三件事（小而具体）\n\n1. 英语：背 30 个四级高频词 + 一篇精听（20 分钟）\n2. 规划：花 15 分钟把大一上成绩单找出来，算一下绩点和排名——这是你「学业待测」的第一步\n3. 表达：写下一个观点并用 PREP 结构组织（3 分钟），存进「观点库」\n\n忙的话只做第 1 件也行。你时间不固定，用「周目标」代替「每日全勤」，别用完美主义压垮自己。`;
+  }
+  if(has('平衡','时间','忙','冲突','精力','拖延')){
+    return `⏳ 关于平衡与优先级\n\n你时间投入不固定、冲突时想平衡，那就设一条明确的优先级链：\n\n学业与英语（硬门槛，不可让）＞ 专业成果（报告/竞赛）＞ 实践实习 ＞ 表达训练\n\n冲突时保前两项，其余顺延，绝不牺牲睡眠。\n\n执行技巧：\n· 用「周目标」代替「日打卡」——英语看每周总时长、表达看每月次数\n· 忙的那天做最低限度，周末补回\n· 每周一次复盘，动态调下一周的分配\n\n平衡不是每件事都做一点，而是知道什么时候该放弃什么。`;
+  }
+  if(has('你好','hi','hello','你是谁','谢谢','嗨')){
+    return `你好！我是你的专属 AI 助理 👋\n\n我和普通 AI 不一样的地方在于：我知道你是谁——策略性转专业的大一学生，勤奋内敛、有野心，正在攻四级，想拿奖学金又要实习，外贸和公务员两条路一起走。\n\n你可以问我：规划怎么走、四级怎么补、奖学金怎么拿、某个竞赛/实习值不值得、怎么克服不敢表达……也可以直接把一个机会丢给我判断。\n\n默认的「专属智能模式」离线就能用；想要 ChatGPT 级的通用对话，点右上角「设置」填入 API Key 即可升级。`;
+  }
+  return `我在，这个问题我记下了。🤝\n\n我是你的专属助理，最擅长帮你处理这几类事：\n\n· 成长规划与进度（你的四年路径、90天计划）\n· 英语攻坚（四级/六级的具体打法）\n· 奖学金与综测策略\n· 竞赛/实习机会评估（把具体情况告诉我，我按五维框架给结论）\n· 表达训练与内向破局\n· 外贸 vs 公务员的方向判断\n· 时间管理与优先级\n\n如果你想要更自由的通用对话（写作、查资料、脑暴等），点右上角「设置」切到「大模型模式」并填入 API Key，我就能升级为 ChatGPT 级对话，并自动带上你的画像。`;
+}
+// 本地回答 + 配套的下一步选项（点选即可继续，不用打字）
+function localReplyEx(q){
+  const s=(q||'').toLowerCase();
+  const has=(...ks)=>ks.some(k=>s.includes(k));
+  const text=localReply(q);
+  let opts=null;
+  if(has('进度','完成','怎么样','多少','状态','复盘'))
+    opts=[{label:'90天计划怎么排？',send:'90天计划怎么安排？'},{label:'今天该做什么',send:'今天该做什么？'},{label:'写一份复盘',send:'帮我写本周复盘'}];
+  else if(has('四级','六级','英语','单词','听力'))
+    opts=[{label:'每天怎么安排',send:'四级每天具体怎么安排？'},{label:'真题怎么刷',send:'四级真题怎么刷最有效？'},{label:'写作模板',send:'给我四级写作模板'}];
+  else if(has('奖学金','绩点','排名','综测','学业'))
+    opts=[{label:'先诊断学业位置',send:'怎么算绩点和专业排名？'},{label:'综测加分项有哪些',send:'综测有哪些加分项？'},{label:'怎么冲前30%',send:'怎么从现在冲到专业前30%？'}];
+  else if(has('竞赛','实习','机会','值得','要不要','选择','评估'))
+    opts=[{label:'用选项评估机会',action:'opportunity'},{label:'去哪找实习',send:'大一去哪找实习机会？'},{label:'怎么权衡时间',send:'怎么平衡机会和学业时间？'}];
+  else if(has('表达','内向','不敢','发言','说话','社交','自信','展示'))
+    opts=[{label:'怎么开口第一次',send:'小组讨论怎么开口？'},{label:'3分钟演讲结构',send:'给我一个3分钟表达模板'},{label:'汇报怎么准备',send:'成果汇报怎么准备？'}];
+  else if(has('外贸','公务员','公考','职业','方向','国考','省考','适合'))
+    opts=[{label:'现在该做什么',send:'双线并行现在该做什么？'},{label:'大三怎么分流',send:'大三怎么做分流判断？'},{label:'两条路都加分的事',send:'哪些事情对外贸和考公都加分？'}];
+  else if(has('简历','作品集','求职','拟'))
+    opts=[{label:'用选项一步步来',action:'resume'},{label:'简历怎么排版',send:'简历怎么排版比较专业？'},{label:'生成作品集',send:'帮我生成作品集大纲'}];
+  else opts=[{label:'📊 看成长进度',send:'我现在进度怎么样？'},{label:'📝 拟简历/作品集',action:'resume'},{label:'⚖️ 评估机会',action:'opportunity'},{label:'✅ 今天做什么',send:'今天该做什么？'}];
+  return{text,opts};
+}
+
+function renderChat(){
+  const box=$('#aiMsgs'); if(!box)return;
+  const msgs=chatMsgs();
+  if(!msgs.length){
+    box.innerHTML=`<div class="msg"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg></div><div class="bubble">你好！我是你的专属 AI 助理 👋\n\n我知道你的情况：转专业的大一学生，勤奋内敛、有野心，正在攻四级，想拿奖学金又要实习，外贸和公务员双线走。\n\n不用打字——直接点下面的选项，我就会一步步问你需要的信息，帮你把事情做完。也可以上传图片/文件让我看。</div>${choicesHTML('aiHelloOpts')}</div>`;
+    bindChoiceOpts(box);
+    return;
+  }
+  box.innerHTML=msgs.map((m,i)=>`<div class="msg ${m.role==='user'?'me':''}">
+    <div class="avatar ${m.role==='user'?'me':''}">${m.role==='user'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg>`}</div>
+    <div class="bubble">${esc(m.content)}${m.via?`<div class="msg-via">⚡ ${esc(m.via)}</div>`:''}${(m.atts&&m.atts.length)?`<div class="att-list">${m.atts.map(a=>a.dataUrl?`<div class="att-thumb"><img src="${a.dataUrl}"></div>`:`<span class="att-file">📎 ${esc(a.name||a.kind)}</span>`).join('')}</div>`:''}${m.opts&&m.opts.length?choicesHTML('aiOpt-'+i,m.opts):''}</div></div>`).join('');
+  bindChoiceOpts(box);
+}
+// 生成选项按钮 HTML
+function choicesHTML(key,opts){
+  const list=opts||GUIDE_START;
+  return `<div class="msg-choices" data-opts="${key}">${list.map((o,i)=>`<button type="button" class="msg-choice" data-opt="${i}">${esc(o.label||o)}</button>`).join('')}</div>`;
+}
+// 绑定选项点击：点击即把选项当作用户回答发送
+function bindChoiceOpts(box){
+  if(!box)return;
+  $$('.msg-choices',box).forEach(c=>{
+    const key=c.dataset.opts;
+    let opts=null;
+    if(key==='aiHelloOpts') opts=GUIDE_START;
+    else if(key.indexOf('aiOpt-')===0){
+      const i=+key.slice(6);const m=chatMsgs()[i];opts=m&&m.opts;
+    }
+    c._opts=opts;
+    $$('.msg-choice',c).forEach(b=>b.onclick=()=>{
+      const o=(c._opts||[])[+b.dataset.opt];if(!o)return;
+      const val=typeof o==='string'?o:(o.send||o.label);
+      if(typeof o==='object'&&o.action){handleGuideAction(o.action);return;}
+      if(o&&o.guideNext&&handleGuideAnswer(val))return;
+      sendChat(val);
+    });
+  });
+}
+function fmtHistTime(ts){
+  const diff=Date.now()-(ts||0);
+  if(diff<60000)return '刚刚';
+  if(diff<3600000)return Math.floor(diff/60000)+' 分钟前';
+  if(diff<86400000)return Math.floor(diff/3600000)+' 小时前';
+  if(diff<604800000)return Math.floor(diff/86400000)+' 天前';
+  return localKey(new Date(ts||Date.now()));
+}
+function renderHist(keyword){
+  const list=$('#histList'); if(!list)return;
+  const q=(keyword===undefined?($('#histSearch')&&$('#histSearch').value||''):keyword||'').trim().toLowerCase();
+  const all=(S.chats||[]).slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const hit=m=>!!q&&((m.content||'').toLowerCase().includes(q));
+  const shown=q?all.filter(c=>(c.title||'').toLowerCase().includes(q)||(c.messages||[]).some(hit)):all;
+  const cnt=$('#histCount'); if(cnt)cnt.textContent=all.length;
+  if(!shown.length){
+    list.innerHTML=`<div class="hist-empty">${q?'没有找到相关对话。<br>换个关键词试试，或点「＋ 新对话」。':'还没有历史对话。<br>点「＋ 新对话」开始记录吧。'}</div>`;
+    return;
+  }
+  list.innerHTML=shown.map(c=>{
+    const msgs=c.messages||[];
+    const matchMsg=q?msgs.find(hit):null;
+    const lastUser=[...msgs].reverse().find(m=>m.role==='user');
+    const src=matchMsg||lastUser;
+    let snip=((src&&src.content)||'（空对话）').replace(/\s+/g,' ').slice(0,64);
+    if(q){const i=snip.toLowerCase().indexOf(q);if(i>=0)snip=snip.slice(Math.max(0,i-14),i+q.length+34);}
+    return `<div class="hist-item ${c.id===S.activeChatId?'active':''}" data-id="${c.id}">
+      <div class="hist-title">${esc(c.title||'新对话')}</div>
+      <div class="hist-sub">${esc(snip)}</div>
+      <div class="hist-meta"><span>${fmtHistTime(c.updated)}</span><span>${msgs.length} 条消息</span></div>
+      <div class="hist-ops"><button class="hist-op" data-op="rename" title="重命名">✎</button><button class="hist-op" data-op="del" title="删除">×</button></div>
+    </div>`;
+  }).join('');
+}
+function updateToolHint(){
+  const box=$('#aiToolHint');if(!box)return;
+  const t=S.toolMode?TOOL_PROMPTS[S.toolMode]:null;
+  box.innerHTML=t?`<div class="tool-hint">${t.hint} <b style="cursor:pointer" id="toolCancel">（退出工具）</b></div>`:'';
+  const inp=$('#aiInput');if(inp&&t)inp.placeholder=t.placeholder;
+  else if(inp)inp.placeholder='输入你的问题，Enter 发送，Shift+Enter 换行……';
+  const c=$('#toolCancel');if(c)c.onclick=()=>{S.toolMode='';updateToolHint();};
+}
+
+const PROVIDERS={
+  deepseek:{url:'https://api.deepseek.com/v1/chat/completions',model:'deepseek-chat',name:'DeepSeek'},
+  qwen:{url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-vl-max',vision:true,name:'通义千问（百炼）'},
+  moonshot:{url:'https://api.moonshot.cn/v1/chat/completions',model:'moonshot-v1-8k',name:'Kimi'},
+  openai:{url:'https://api.openai.com/v1/chat/completions',model:'gpt-4o',vision:true,name:'OpenAI'},
+  custom:{url:'',model:'',name:'自定义'}
+};
+// 智能路由：根据是否有图片/视频附件 + 用户路由策略，自动选择服务商
+// 返回 {pid,cfg,provider,reason}；无可用 Key 返回 null
+function pickProvider(atts){
+  const c=S.aiConfig||DEFAULT.aiConfig;
+  const keys=c.keys||{};
+  const hasImg=(atts||[]).some(a=>a.kind==='image'||a.kind==='video');
+  const hasKey=pid=>!!(keys[pid]&&keys[pid].apiKey&&keys[pid].apiKey.trim());
+  const route=c.route||'auto';
+  let pid=null,reason='';
+  if(route==='deepseek'){ pid=hasKey('deepseek')?'deepseek':null; reason='手动指定 DeepSeek'; }
+  else if(route==='qwen'){ pid=hasKey('qwen')?'qwen':null; reason='手动指定通义千问'; }
+  else if(route==='openai'){ pid=hasKey('openai')?'openai':null; reason='手动指定 OpenAI'; }
+  else if(route==='moonshot'){ pid=hasKey('moonshot')?'moonshot':null; reason='手动指定 Kimi'; }
+  else if(route==='custom'){ pid=hasKey('custom')?'custom':null; reason='手动指定自定义'; }
+  else{
+    // 自动模式：有图 → 优先视觉模型（qwen > openai）；纯文字 → 优先 DeepSeek
+    if(hasImg){
+      pid=hasKey('qwen')?'qwen':(hasKey('openai')?'openai':(hasKey('deepseek')?'deepseek':null));
+      reason='检测到图片/视频，自动选用视觉模型';
+    }else{
+      pid=hasKey('deepseek')?'deepseek':(hasKey('qwen')?'qwen':(hasKey('openai')?'openai':(hasKey('moonshot')?'moonshot':(hasKey('custom')?'custom':null))));
+      reason='纯文字任务，自动选用文字模型';
+    }
+  }
+  if(!pid) return null;
+  const cfg=keys[pid];
+  const provider=PROVIDERS[pid]||PROVIDERS.deepseek;
+  return {pid,cfg,provider,reason,hasImg};
+}
+// 强制选一个支持视觉的服务商（用于图片自动识别，无视用户手动路由）
+function pickVisionProvider(atts){
+  const c=S.aiConfig||DEFAULT.aiConfig,keys=c.keys||{};
+  const hasKey=pid=>!!(keys[pid]&&keys[pid].apiKey&&keys[pid].apiKey.trim());
+  const order=['qwen','openai','moonshot','custom'];
+  for(const pid of order){
+    if(!hasKey(pid))continue;
+    const provider=PROVIDERS[pid]||PROVIDERS.qwen;
+    const model=keys[pid].model||provider.model||'';
+    if(provider.vision||VISION_RE.test(model)){
+      return{pid,cfg:keys[pid],provider,reason:'图片自动识别 · 选用视觉模型',hasImg:true};
+    }
+  }
+  return null;
+}
+// 判断当前实际生效的模型是否支持视觉
+function activeVision(atts){
+  const picked=pickProvider(atts);
+  if(!picked) return false;
+  const model=(picked.cfg.model||picked.provider.model||'').toLowerCase();
+  return !!picked.provider.vision || VISION_RE.test(model);
+}
+
+/* ===== 附件处理引擎：图片压缩 / 视频抽帧 / 表格解析 ===== */
+let PENDING=[], RENDERED_ATT_IDX=[]; // 待发送附件 [{kind,name,dataUrl|text,frames}]
+let PENDING_VID=[]; // 成长历程待保存的视频佐证元数据 {id,name,size,dur,cover}
+let PENDING_FILE=[]; // 成长历程待保存的通用文件佐证 {id,name,size,type}
+// 根据文件扩展名给出图标与颜色（覆盖 PDF/Office/CAD/压缩包/文本等）
+function fileIcon(name){
+  const ext=(name||'').split('.').pop().toLowerCase();
+  const map={pdf:['📕','#fce8e6'],doc:['📘','#e8f0ff'],docx:['📘','#e8f0ff'],ppt:['📙','#fff0e3'],pptx:['📙','#fff0e3'],xls:['📗','#e7f5ea'],xlsx:['📗','#e7f5ea'],csv:['📗','#e7f5ea'],dwg:['📐','#eef0ff'],dxf:['📐','#eef0ff'],zip:['🗜️','#f0eef8'],rar:['🗜️','#f0eef8'],'7z':['🗜️','#f0eef8'],txt:['📄','#eef2f5'],md:['📄','#eef2f5']};
+  return map[ext]||['📎','#eef2f5'];
+}
+function fmtSize(n){n=n||0;return n<1048576?Math.max(1,Math.round(n/1024))+'KB':(n/1048576).toFixed(1)+'MB';}
+function renderFilePreview(){
+  const box=$('#jFilePreview');if(!box)return;
+  if(!PENDING_FILE.length){box.innerHTML='';return;}
+  box.innerHTML=PENDING_FILE.map((f,i)=>{const[ico,bg]=fileIcon(f.name);return `<div class="jfile-chip"><span class="jfile-ico" style="background:${bg}">${ico}</span><span class="jfile-name">${esc(f.name.slice(0,20))}<small>${fmtSize(f.size)}</small></span><button type="button" data-jfrm="${i}" title="移除">×</button></div>`;}).join('');
+  $$('[data-jfrm]',box).forEach(b=>b.onclick=()=>{
+    const f=PENDING_FILE.splice(+b.dataset.jfrm,1)[0];
+    if(f)vdbDel(f.id).catch(()=>{});
+    renderFilePreview();scheduleJDraft();
+  });
+}
+// 打开通用文件：从 IndexedDB 取 Blob，用浏览器/系统方式打开或下载
+async function openGrowthFile(id,name){
+  try{
+    const blob=await vdbGet(id);
+    if(!blob){toast('文件数据未找到（可能清理过浏览器数据）');return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=name||(PENDING_FILE.find(f=>f.id===id)||{}).name||'佐证文件';
+    // PDF 等可在新标签预览的类型优先预览
+    if(blob.type==='application/pdf'||/^(image|text)\//.test(blob.type)){window.open(url,'_blank');}
+    else{a.click();}
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){toast('打开失败：'+e.message);}
+}
+function renderVidPreview(){
+  const box=$('#jVidPreview');if(!box)return;
+  if(!PENDING_VID.length){box.innerHTML='';return;}
+  box.innerHTML=PENDING_VID.map((v,i)=>`<div class="jvid-chip">${v.cover?`<img src="${v.cover}">`:'<span class="jvid-ph">🎬</span>'}<span class="jvid-name">${esc(v.name.slice(0,14))}<small>${fmtDur(v.dur)} · ${(v.size/1048576).toFixed(1)}MB</small></span><button type="button" data-jvrm="${i}">×</button></div>`).join('');
+  $$('[data-jvrm]',box).forEach(b=>b.onclick=()=>{
+    const v=PENDING_VID.splice(+b.dataset.jvrm,1)[0];
+    if(v) vdbDel(v.id).catch(()=>{});
+    renderVidPreview();
+  });
+}
+const VISION_RE=/qwen-vl|gpt-4o|gpt-4\.1|vision|vl-max|vl-plus|gemini/i;
+function isVisionModel(atts){
+  return activeVision(atts);
+}
+// 图片压缩：兼容两种调用方式 compressImage(file, cb) 与 compressImage(file, maxW, cb)
+// 任何失败都保证回调执行（cb(null)），避免表单静默卡死
+function compressImage(file,a,b){
+  const cb=typeof a==='function'?a:b;
+  const maxW=(typeof a==='number'&&a>0)?a:800;
+  if(!cb)return;
+  const reader=new FileReader();
+  const fail=()=>{try{cb(null);}catch(e){}};
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const scale=Math.min(1,maxW/img.width);
+        const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        cb(cv.toDataURL('image/jpeg',0.72));
+      }catch(err){fail();}
+    };
+    img.onerror=fail;
+    img.src=e.target.result;
+  };
+  reader.onerror=fail;
+  reader.readAsDataURL(file);
+}
+// 视频抽取关键帧：均匀取 6 帧，扁平化为图片附件
+function extractVideoFrames(file,cb){
+  const url=URL.createObjectURL(file);
+  const v=document.createElement('video');v.preload='auto';v.muted=true;v.src=url;
+  const done=frames=>{URL.revokeObjectURL(url);cb(frames);};
+  v.onloadedmetadata=()=>{
+    if(!isFinite(v.duration)||!v.duration){done([]);return;}
+    const N=6,frames=[];let got=0;
+    const cv=document.createElement('canvas');
+    const step=v.duration/(N+1);
+    v.onseeked=()=>{
+      const scale=Math.min(1,480/v.videoWidth);
+      cv.width=Math.round(v.videoWidth*scale);cv.height=Math.round(v.videoHeight*scale);
+      cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+      frames.push(cv.toDataURL('image/jpeg',0.6));
+      if(++got===N)done(frames);
+    };
+    v.currentTime=step;
+    // 手动推进帧
+    let i=0;
+    const tick=setInterval(()=>{
+      i++;
+      if(i>=N){clearInterval(tick);return;}
+      v.currentTime=step*(i+1);
+    },150);
+    setTimeout(()=>{clearInterval(tick);if(got<N&&frames.length)done(frames);},6000);
+  };
+  v.onerror=()=>done([]);
+}
+
+/* ===== 成长历程·视频佐证：IndexedDB 存完整视频（localStorage 装不下） ===== */
+const VDB_NAME='pgs_growth_videos', VDB_STORE='videos';
+let _vdb=null;
+function openVDB(){
+  return new Promise((resolve,reject)=>{
+    if(_vdb){resolve(_vdb);return;}
+    if(!window.indexedDB){reject(new Error('浏览器不支持 IndexedDB'));return;}
+    const req=indexedDB.open(VDB_NAME,1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(VDB_STORE))db.createObjectStore(VDB_STORE);};
+    req.onsuccess=()=>{_vdb=req.result;resolve(_vdb);};
+    req.onerror=()=>reject(req.error||new Error('打开视频存储失败'));
+  });
+}
+async function vdbPut(id,blob){
+  const db=await openVDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(VDB_STORE,'readwrite');tx.objectStore(VDB_STORE).put(blob,id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});
+}
+async function vdbGet(id){
+  const db=await openVDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(VDB_STORE,'readonly');const q=tx.objectStore(VDB_STORE).get(id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
+}
+async function vdbDel(id){
+  const db=await openVDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(VDB_STORE,'readwrite');tx.objectStore(VDB_STORE).delete(id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});
+}
+// 抽一张封面 + 读取时长（供成长历程视频佐证用）
+function videoCover(file,cb){
+  const url=URL.createObjectURL(file);
+  const v=document.createElement('video');v.preload='auto';v.muted=true;v.src=url;
+  let dur=0,seeked=false;
+  const finish=(cover)=>{URL.revokeObjectURL(url);cb({cover,dur:Math.round(dur)});};
+  v.onloadedmetadata=()=>{
+    dur=isFinite(v.duration)?v.duration:0;
+    v.currentTime=Math.min(0.5,dur>1?dur*0.08:0);
+  };
+  v.onseeked=()=>{
+    if(seeked)return;seeked=true;
+    try{
+      const cv=document.createElement('canvas');
+      const scale=Math.min(1,480/(v.videoWidth||480));
+      cv.width=Math.round((v.videoWidth||480)*scale);cv.height=Math.round((v.videoHeight||360)*scale);
+      cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+      finish(cv.toDataURL('image/jpeg',0.6));
+    }catch(e){finish('');}
+  };
+  v.onerror=()=>{URL.revokeObjectURL(url);cb({cover:'',dur:0});};
+  setTimeout(()=>{if(!seeked){seeked=true;finish('');}},5000);
+}
+function fmtDur(s){s=Math.round(s||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function parseCSV(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length)return '';
+  const parse=l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const c=l[i];if(c==='"'){if(q&&l[i+1]==='"'){cur+='"';i++;}else q=!q;}else if(c===','&&!q){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out;};
+  const rows=lines.map(parse);const head=rows[0];
+  const n=Math.min(rows.length,21);
+  return 'CSV 表格数据（共 '+rows.length+' 行，'+head.length+' 列）：\n'+rows.slice(0,n).map(r=>r.join(' | ')).join('\n')+(rows.length>n?'\n…（仅展示前 20 行）':'');
+}
+function parseSheet(file,cb){
+  const name=(file.name||'').toLowerCase();
+  const reader=new FileReader();
+  reader.onerror=()=>cb('（文件读取失败）');
+  if(name.endsWith('.csv')||name.endsWith('.txt')||name.endsWith('.md')||name.endsWith('.json')){
+    reader.onload=e=>cb(name.endsWith('.csv')?parseCSV(e.target.result):String(e.target.result||'').slice(0,12000));
+    reader.readAsText(file);return;
+  }
+  if(name.endsWith('.xlsx')||name.endsWith('.xls')){
+    // 动态加载 SheetJS（若可联网），失败则提示另存为 CSV
+    const use=()=>{
+      reader.onload=e=>{
+        try{
+          const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+          let out='Excel 数据：\n';
+          wb.SheetNames.slice(0,2).forEach(sn=>{
+            const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+            out+=`【工作表 ${sn}】共 ${rows.length} 行\n`+rows.slice(0,21).map(r=>r.join(' | ')).join('\n')+'\n';
+          });
+          cb(out.slice(0,15000));
+        }catch(err){cb('（Excel 解析失败，请另存为 CSV 后上传）');}
+      };
+      reader.readAsArrayBuffer(file);
+    };
+    if(window.XLSX)use();
+    else{
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload=use;s.onerror=()=>cb('（Excel 需联网加载解析组件失败，请将文件另存为 CSV 后上传）');
+      document.head.appendChild(s);
+    }
+    return;
+  }
+  // pdf 等其它：只读前 8000 字符文本
+  reader.onload=e=>cb(String(e.target.result||'').slice(0,8000));
+  reader.readAsText(file);
+}
+function renderAttachBar(){
+  const bar=$('#aiAttachBar');if(!bar)return;
+  bar.innerHTML=PENDING.map((a,i)=>`<span class="attach-chip">${a.kind==='image'&&a.dataUrl?`<img src="${a.dataUrl}">`:a.kind==='video'?'🎬':a.kind==='table'?'📈':'📎'}${esc(a.name.slice(0,16))}<span class="rm" data-rm="${i}">×</span></span>`).join('');
+  $$('[data-rm]',bar).forEach(b=>b.onclick=()=>{PENDING.splice(+b.dataset.rm,1);renderAttachBar();});
+}
+async function handleFiles(files){
+  for(const f of files){
+    const n=f.name||'附件',t=f.type||'';
+    if(t.startsWith('image/')){
+      compressImage(f,900,d=>{if(d){PENDING.push({kind:'image',name:n,dataUrl:d});renderAttachBar();}});
+    }else if(t.startsWith('video/')){
+      toast('正在提取视频关键帧…');
+      extractVideoFrames(f,frames=>{
+        if(frames.length){PENDING.push({kind:'video',name:n,frames});renderAttachBar();toast(`已提取 ${frames.length} 帧，可发总结`);}
+        else toast('视频读取失败，请换 mp4 格式');
+      });
+    }else{
+      parseSheet(f,text=>{PENDING.push({kind:'table',name:n,text:text||'（空文件）'});renderAttachBar();});
+    }
+  }
+}
+function buildUserContent(text,atts){
+  // 无附件：纯文本；有图片：OpenAI 兼容多模态格式
+  const imgs=[];
+  (atts||[]).forEach(a=>{
+    if(a.kind==='image'&&a.dataUrl) imgs.push(a.dataUrl);
+    if(a.kind==='video'&&a.frames) a.frames.forEach(f=>imgs.push(f));
+  });
+  let fullText=text||'';
+  const tables=(atts||[]).filter(a=>a.kind==='table'&&a.text);
+  if(tables.length) fullText+='\n\n【用户上传的文件内容】\n'+tables.map(a=>`--- ${a.name} ---\n${a.text}`).join('\n\n');
+  if(!imgs.length) return fullText;
+  return [{type:'text',text:fullText},...imgs.map(u=>({type:'image_url',image_url:{url:u}}))];
+}
+async function callModel(text,atts,picked){
+  picked=picked||pickProvider(atts);
+  if(!picked) throw new Error('没有找到可用的 API Key');
+  const keyCfg=picked.cfg, p=picked.provider;
+  const url=(picked.pid==='custom'&&keyCfg.baseUrl)?keyCfg.baseUrl.replace(/\/$/,'')+'/chat/completions':p.url;
+  if(!url) throw new Error('自定义服务商需要填写 Base URL');
+  const model=keyCfg.model||p.model;
+  const history=chatMsgs().slice(-8).map(m=>({role:m.role==='user'?'user':'assistant',content:m.content}));
+  const userContent=buildUserContent(text,atts);
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+keyCfg.apiKey},
+    body:JSON.stringify({model,messages:[{role:'system',content:myProfile()},...history,{role:'user',content:userContent}],temperature:0.7})});
+  if(!res.ok){ const t=await res.text(); throw new Error('接口返回 '+res.status+'：'+t.slice(0,120)); }
+  const data=await res.json();
+  let content=data.choices?.[0]?.message?.content;
+  if(!content) throw new Error('未收到有效回复');
+  // 解析 <<<选项 ... >>> 块 → 变成可点击按钮
+  let opts=null;
+  const m=content.match(/<<<选项\s*\n([\s\S]*?)\n>>>/);
+  if(m){
+    opts=m[1].split('\n').map(x=>x.trim().replace(/^[-*·\d.\s]+/,'')).filter(Boolean).slice(0,4).map(x=>({label:x,send:x}));
+    content=content.replace(m[0],'').trim();
+    if(!opts.length)opts=null;
+  }
+  return {content,opts,via:{name:p.name||picked.pid,model,reason:picked.reason}};
+}
+
+const TOOL_PROMPTS={
+  ppt:{placeholder:'告诉我 PPT 的主题和用途（如：RCEP 对机电产品出口的影响，课程展示用 10 页）',prefix:'请为一个课程/商务汇报生成一份 PPT 大纲。要求：给出清晰的页码结构（每页标题 + 3-5 个要点），逻辑层层递进，结尾有总结。用"## 第N页：标题"分节，每节下面用"- 要点"列出。',hint:'📊 做 PPT：输入主题后，AI 会生成逐页大纲。生成后可交给 WorkBuddy 做成真正的 .pptx 文件。'},
+  data:{placeholder:'上传 CSV/Excel 后，输入你想分析的问题（如：分析各地区销售额差异）',prefix:'我上传了一份数据文件。请做专业的数据分析：先说明数据概况（行数、字段、类型），再给出关键统计发现（均值、极值、趋势、异常），最后给出 3 条可执行结论。用结构化要点呈现。',hint:'📈 数据分析：点输入框左侧 📎 上传 CSV/Excel/TXT 文件，再说明想分析什么。'},
+  math:{placeholder:'拍下题目上传，并说明需求（如：讲解这道题 / 只要答案）',prefix:'请逐步讲解这道题：先审题、列出已知条件，再一步步推导，最后给出答案并说明关键考点。讲解要清晰，让大一学生能听懂。',hint:'🧮 解题：点 📎 上传题目照片。需要在设置里选「通义千问」并填模型名 qwen-vl-max（或 OpenAI 的 gpt-4o）才能看图。'},
+  video:{placeholder:'上传网课/讲座视频后，输入需求（如：总结这节课的核心知识点）',prefix:'这是一段网课/讲座视频的关键帧。请提炼出核心内容与知识点，按逻辑结构整理成学习笔记（要点 + 关键概念 + 一句话总结）。',hint:'🎬 视频总结：点 📎 上传视频，系统会抽取关键帧交给 AI 总结。需视觉模型（qwen-vl-max / gpt-4o）。'}
+};
+async function sendChat(text){
+  text=(text||'').trim();
+  const atts=PENDING.slice();PENDING=[];renderAttachBar();
+  if(!text&&!atts.length)return;
+  const input=$('#aiInput'); if(input)input.value='';
+  const hasImg=atts.some(a=>a.kind==='image'||a.kind==='video');
+  const mode=S.aiConfig&&S.aiConfig.mode;
+  const cfg0=S.aiConfig||DEFAULT.aiConfig;
+  const keyOf=pid=>!!(cfg0.keys&&cfg0.keys[pid]&&cfg0.keys[pid].apiKey&&cfg0.keys[pid].apiKey.trim());
+  // 图片自动识别：只要配置了任意视觉模型 Key，就自动走视觉模型，无需手动切换模式
+  const visionReady=keyOf('qwen')||keyOf('openai')||keyOf('moonshot');
+  const anyKey=(cfg0.keys&&Object.values(cfg0.keys).some(k=>k.apiKey&&k.apiKey.trim()))||false;
+  const autoVision=hasImg&&visionReady; // 有图 + 有视觉Key → 自动识图
+  // 表格文本在本地也可做基础统计
+  let localText=text;
+  const tables=atts.filter(a=>a.kind==='table'&&a.text);
+  if(tables.length&&mode!=='api') localText=(text||'分析这份数据')+'\n\n'+tables.map(a=>a.text).join('\n');
+  const displayText=(text||'')+(atts.length?`\n（附 ${atts.length} 个文件）`:'');
+  chatMsgs().push({role:'user',content:displayText,atts:atts.map(a=>({kind:a.kind,name:a.name,dataUrl:a.kind==='image'?a.dataUrl:null}))});
+  touchChat(true); save(); renderChat();
+  const box=$('#aiMsgs');
+  let typing=null;
+  if(box){
+    typing=document.createElement('div');typing.className='msg';
+    typing.innerHTML=`<div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg></div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>`;
+    box.appendChild(typing); box.scrollTop=box.scrollHeight;
+  }
+  const cfg=S.aiConfig||DEFAULT.aiConfig;
+  let reply, via='', replyOpts=null;
+  const tool=S.toolMode?TOOL_PROMPTS[S.toolMode]:null;
+  const finalText=tool?tool.prefix+'\n\n用户的需求：'+(text||'请开始'):localText;
+  // 有图时强制选视觉模型，避免"有视觉Key但路由到文字模型"导致看不了图
+  const picked=hasImg?(pickVisionProvider(atts)||pickProvider(atts)):pickProvider(atts);
+  const useApi=(cfg.mode==='api'&&anyKey)||autoVision;
+  if(useApi){
+    if(!picked){
+      reply=hasImg?'📷 检测到你上传了图片/视频，但还没配置能看图的模型。\n\n点右上角「设置」，在「通义千问（百炼）」一栏填入 API Key（模型名保持 qwen-vl-max，新用户有 100 万免费 Token）。\n\n保存后**直接再发一次**，系统会自动识别图片——不用切换任何模式。':
+        '🔑 大模型模式已开启，但还没检测到可用的 API Key。\n\n请点右上角「设置」，在 DeepSeek 或通义千问（百炼）的 Key 栏粘贴密钥并保存。';
+    }else{
+      try{ const r=await callModel(finalText,atts,picked); reply=r.content; replyOpts=r.opts||null; via=' · '+r.via.name+(r.via.model?'（'+r.via.model+'）':''); }
+      catch(e){ reply='调用大模型失败：'+e.message+'\n\n可能原因：API Key 不正确、余额不足、网络问题或跨域限制。你可以继续用「专属智能模式」，或到设置检查 Key。'; }
+    }
+  }else{
+    await new Promise(r=>setTimeout(r,450));
+    if(tool){ reply=localToolReply(S.toolMode,text,tables); }
+    else{
+      const lr=localReplyEx(localText);
+      reply=lr.text; replyOpts=lr.opts;
+    }
+    // 有图但没配视觉 Key：明确告知图片未被读取，避免用户误以为已识别
+    if(hasImg){
+      reply='📷 收到你的图片/视频。当前还没配置「看图」模型，所以我只回答了文字部分，**图片内容暂时读不到**。\n\n想让我真正看懂图片（解题、看图表、读文档），点右上角「设置」→ 在「通义千问（百炼）」填入 API Key（新用户有 100 万免费 Token）并保存。之后**直接发图就行，系统会自动识别，不用切换模式**。\n\n——————\n\n'+reply;
+    }
+  }
+  if(typing)typing.remove();
+  S.toolMode='';updateToolHint();
+  chatMsgs().push({role:'assistant',content:reply,via:via||undefined,opts:replyOpts||undefined}); touchChat(); save(); renderChat();
+  if(box)box.scrollTop=box.scrollHeight;
+}
+function localToolReply(tool,text,tables){
+  if(tool==='data'){
+    if(tables&&tables.length){
+      const t=tables[0].text||'';
+      const lines=t.split('\n').filter(l=>l.trim());
+      return `📊 数据已读取（本地基础分析）：\n\n· 共读取 ${Math.max(0,lines.length-1)} 行数据\n· 文件：${tables[0].name}\n\n预览（前几行）：\n${lines.slice(0,6).join('\n')}\n\n💡 想要深度分析（均值、趋势、结论），请在设置里开启大模型模式。开启后我再发一次即可。`;
+    }
+    return '请点输入框左侧 📎 上传 CSV/Excel 文件，我会读取并分析。想要深度统计与结论，请在设置里开启大模型模式。';
+  }
+  if(tool==='ppt') return '📊 PPT 大纲需要大模型来生成。请点右上角「设置」开启大模型模式（deepseek-chat 即可），然后再发一次主题，我会生成逐页大纲。';
+  if(tool==='math') return '🧮 看题讲解需要视觉大模型。请在设置里给「通义千问（百炼）」填入 Key（模型名 qwen-vl-max），再上传题目照片。';
+  if(tool==='video') return '🎬 视频总结需要视觉大模型。请在设置里给「通义千问（百炼）」填入 Key（模型名 qwen-vl-max），再上传视频。';
+  return localReply(text);
+}
+
+function bindPage(page){
+  // 成长档案
+  if(page==='archive'){
+    const sel=$('#arMonth');
+    if(sel) sel.onchange=()=>{ arSel=sel.value; render('archive'); };
+  }
+  // 大学成长历程
+  if(page==='journey'){
+    renderJTimeline();
+    $('#jFormToggle').onclick=()=>{
+      const f=$('#jForm');f.classList.toggle('hidden');
+      $('#jFormToggle').textContent=f.classList.contains('hidden')?'＋ 展开记录表单':'－ 收起记录表单';
+    };
+    $$('#jSkills button').forEach(b=>{b.onclick=()=>{b.classList.toggle('on');scheduleJDraft();};});
+    // 草稿自动留存：字段变化即保存
+    ['#jTitle','#jDesc','#jResult','#jLink','#jDate','#jType'].forEach(s=>{const el=$(s);if(el)el.addEventListener('input',scheduleJDraft);});
+    // 选过的照片也存入本地大容量库，刷新不丢
+    const imgInput=$('#jImgs');
+    if(imgInput)imgInput.onchange=()=>{
+      const fs=[...(imgInput.files||[])];
+      (async()=>{
+        for(let i=0;i<JDRAFT_IMG_MAX;i++){try{await vdbDel('jdraft_'+i);}catch(e){}}
+        for(let i=0;i<fs.length&&i<JDRAFT_IMG_MAX;i++){try{await vdbPut('jdraft_'+i,fs[i]);}catch(e){}}
+        saveJDraft();
+      })();
+    };
+    // 上次未保存的草稿：提示继续提交或放弃
+    const bar=$('#draftBar');
+    if(bar){
+      const draft=S.draftJourney;
+      if(draft&&!jDraftEmpty(draft)){
+        bar.style.display='flex';
+        bar.innerHTML=`<span class="db-txt">检测到上次没保存完的记录「${esc((draft.title||'无标题').slice(0,20))}」<small>${fmtHistTime(draft.savedAt)} 填写 · 含 ${(draft.imgNames||[]).length} 张照片 ${(draft.vids||[]).length} 个视频 ${(draft.files||[]).length} 个文件</small></span><div class="db-ops"><button class="btn primary sm" id="draftResume">继续提交</button><button class="btn ghost sm" id="draftDiscard">放弃</button></div>`;
+        $('#draftResume').onclick=()=>{restoreJDraft();bar.style.display='none';toast('已恢复上次填写的内容，确认后点「保存这笔成长」');};
+        $('#draftDiscard').onclick=()=>{clearJDraft();bar.style.display='none';toast('已放弃上次的草稿');};
+      }else bar.style.display='none';
+    }
+    // 视频佐证：选中即存 IndexedDB + 抽封面，暂存待保存
+    const vidInput=$('#jVideos');
+    if(vidInput) vidInput.onchange=e=>{
+      const vids=[...(e.target.files||[])];
+      if(!vids.length)return;
+      toast('正在处理 '+vids.length+' 个视频…');
+      let done=0;
+      vids.forEach(f=>{
+        const id='v'+Date.now()+Math.random().toString(36).slice(2,7);
+        videoCover(f,meta=>{
+          vdbPut(id,f).then(()=>{
+            PENDING_VID.push({id,name:f.name,size:f.size,dur:meta.dur,cover:meta.cover});
+            if(++done===vids.length){renderVidPreview();toast('视频已就绪，记得保存这笔成长');scheduleJDraft();}
+          }).catch(err=>{toast('视频保存失败：'+err.message);});
+        });
+      });
+      e.target.value='';
+    };
+    // 通用文件佐证：选中即存 IndexedDB（PDF/Word/PPT/CAD 等任意格式）
+    const fileInput=$('#jFiles');
+    if(fileInput) fileInput.onchange=e=>{
+      const fs=[...(e.target.files||[])];
+      if(!fs.length)return;
+      toast('正在保存 '+fs.length+' 个文件…');
+      let done=0;
+      fs.forEach(f=>{
+        const id='f'+Date.now()+Math.random().toString(36).slice(2,7);
+        vdbPut(id,f).then(()=>{
+          PENDING_FILE.push({id,name:f.name,size:f.size,type:f.type});
+          if(++done===fs.length){renderFilePreview();toast('文件已就绪，记得保存这笔成长');scheduleJDraft();}
+        }).catch(err=>{toast('文件保存失败：'+err.message);});
+      });
+      e.target.value='';
+    };
+    $('#jAdd').onclick=()=>{
+      const title=$('#jTitle').value.trim();
+      if(!title){toast('请填写标题');return;}
+      const date=$('#jDate').value||todayKey();
+      const skills=$$('#jSkills button.on').map(b=>b.dataset.skill);
+      const files=[...($('#jImgs').files||[])];
+      const finish=(imgs)=>{
+        const editId=$('#jAdd').dataset.edit;
+        const newVids=PENDING_VID.slice(),newFiles=PENDING_FILE.slice();
+        if(editId){
+          const m=S.milestones.find(x=>x.id===editId);
+          if(m)Object.assign(m,{date,term:termOf(date),type:$('#jType').value,title,desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),skills,imgs:imgs.length?imgs:m.imgs,videos:newVids.length?[...(m.videos||[]),...newVids]:m.videos,files:newFiles.length?[...(m.files||[]),...newFiles]:m.files});
+          delete $('#jAdd').dataset.edit;
+        }else{
+          S.milestones.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,5),date,term:termOf(date),type:$('#jType').value,title,desc:$('#jDesc').value.trim(),result:$('#jResult').value.trim(),link:$('#jLink').value.trim(),skills,imgs,videos:newVids,files:newFiles,created:todayKey()});
+        }
+        logAct('milestone','记录1笔成长历程'+(editId?'（更新）':''));
+        clearJDraft();
+        save();
+        ['#jTitle','#jDesc','#jResult','#jLink'].forEach(s=>$(s).value='');$('#jImgs').value='';
+        PENDING_VID=[];renderVidPreview();
+        PENDING_FILE=[];renderFilePreview();
+        $$('#jSkills button').forEach(b=>b.classList.remove('on'));
+        render('journey');toast(editId?'已更新':'已记入你的成长历程');
+      };
+      if(files.length){
+        let done=0,imgs=[];
+        files.forEach(f=>compressImage(f,d=>{if(d)imgs.push(d);if(++done===files.length)finish(imgs);}));
+      }else finish([]);
+    };
+    ['#jSearch','#jTerm','#jSkill'].forEach(s=>{$(s).oninput=renderJTimeline;$(s).onchange=renderJTimeline;});
+    $$('#jTypeFilter button').forEach(b=>b.onclick=()=>{$$('#jTypeFilter button').forEach(x=>x.classList.toggle('on',x===b));renderJTimeline();});
+    const savePf=()=>{S.portfolio={name:$('#pfName').value.trim(),target:$('#pfTarget').value.trim(),intro:$('#pfIntro').value.trim()};save();};
+    $('#pfGen').onclick=()=>{
+      savePf();
+      const w=window.open('','_blank');
+      if(!w){toast('请允许弹出窗口');return;}
+      w.document.write(portfolioHTML());w.document.close();
+      toast('作品集已生成');
+    };
+    $('#pfDownload').onclick=()=>{
+      savePf();
+      const blob=new Blob([portfolioHTML()],{type:'text/html;charset=utf-8'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=(S.portfolio.name||'我')+'的大学成长历程.html';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      toast('作品集 HTML 已下载，可发给 HR');
+    };
+    $('#pfCopyLink').onclick=()=>{
+      const msg='把作品集做成在线链接的方法：\n\n1. 先点「导出 HTML 文件」，把下载到的 .html 文件发给我（在聊天里上传）；\n2. 我会帮你把它发布成一个专属网址；\n3. 你把这个网址发给 HR，对方点开就能看到完整作品集，手机电脑都可看。\n\n注意：作品集是独立网页，只含你想展示的经历，不含你的打卡数据和任何私密配置。';
+      alert(msg);
+    };
+  }
+  // AI 助理
+  if(page==='ai'){
+    renderChat();
+    updateToolHint();
+    renderAttachBar();
+    PENDING=[]; // 进入页面重置待发附件
+    const send=$('#aiSend'),input=$('#aiInput');
+    if(send) send.onclick=()=>sendChat(input.value);
+    if(input) input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat(input.value);}};
+    $$('.qchip').forEach(c=>c.onclick=()=>sendChat(c.dataset.q));
+    // 工具入口
+    $$('.ai-tool').forEach(b=>b.onclick=()=>{
+      S.toolMode=S.toolMode===b.dataset.tool?'':b.dataset.tool;
+      updateToolHint();
+      if(S.toolMode&&input)input.focus();
+    });
+    // 附件上传
+    const fileInput=$('#aiFile'),attachBtn=$('#aiAttach');
+    if(attachBtn&&fileInput){
+      attachBtn.onclick=()=>fileInput.click();
+      fileInput.onchange=e=>{if(e.target.files&&e.target.files.length){handleFiles(e.target.files);fileInput.value='';}};
+    }
+    const cfgCard=$('#aiCfgCard');
+    $('#aiCfgBtn').onclick=()=>cfgCard.classList.toggle('hidden');
+    $('#cfgCancel').onclick=()=>cfgCard.classList.add('hidden');
+    $('#aiClearBtn').onclick=()=>{
+      if(confirm('开启一段新对话？\n\n旧对话不会删除，可在「历史」里随时找回。')){
+        newChat();renderChat();updateToolHint();toast('已开启新对话 · 历史已保留');
+      }
+    };
+    // 历史对话抽屉：切换 / 搜索 / 重命名 / 删除
+    const mask=$('#histMask');
+    $('#aiHistBtn').onclick=()=>{renderHist();mask.classList.remove('hidden');};
+    $('#histClose').onclick=()=>mask.classList.add('hidden');
+    mask.onclick=e=>{if(e.target===mask)mask.classList.add('hidden');};
+    $('#histNew').onclick=()=>{newChat();mask.classList.add('hidden');renderChat();updateToolHint();toast('已开启新对话');};
+    $('#histSearch').oninput=e=>renderHist(e.target.value);
+    $('#histList').onclick=e=>{
+      const item=e.target.closest('.hist-item'); if(!item)return;
+      const id=item.dataset.id;
+      const op=e.target.closest('.hist-op');
+      if(op){
+        e.stopPropagation();
+        const c=(S.chats||[]).find(x=>x.id===id);
+        if(op.dataset.op==='rename'){
+          const t=prompt('给这段对话起个名字：',c?c.title:'');
+          if(t&&t.trim()){c.title=t.trim().slice(0,30);touchChat();save();renderHist();toast('已重命名');}
+        }else if(op.dataset.op==='del'){
+          if(confirm('删除这段对话？删除后无法恢复。')){
+            S.chats=(S.chats||[]).filter(x=>x.id!==id);
+            if(S.activeChatId===id)S.activeChatId=S.chats.length?S.chats[0].id:'';
+            save();renderHist();renderChat();toast('已删除该对话');
+          }
+        }
+        return;
+      }
+      switchChat(id);mask.classList.add('hidden');renderChat();updateToolHint();
+    };
+    $('#cfgMode').onchange=e=>{ // 切换模式即时生效并保存（无需再点保存）
+      const mode=e.target.value;
+      if(!S.aiConfig)S.aiConfig=structuredClone(DEFAULT.aiConfig);
+      S.aiConfig.mode=mode;save();
+      const m=document.querySelector('.ai-mode');
+      if(m){m.classList.toggle('api',mode==='api');m.lastChild.textContent=mode==='api'?'大模型模式':'专属智能模式';}
+      const ft=document.querySelector('.ai-foot');
+      if(ft)ft.textContent=mode==='api'?`大模型模式 · 有图片会自动用视觉模型识别（需联网）。`:'专属智能模式：离线免费；上传图片时若有视觉 Key 会自动识别。';
+      toast(mode==='api'?'已切到大模型模式（自动识图已开启）':'已切到专属智能模式');
+    };
+    $('#cfgSave').onclick=()=>{
+      const val=id=>$(id)?$(id).value.trim():'';
+      const k=S.aiConfig.keys||structuredClone(DEFAULT.aiConfig.keys);
+      k.deepseek={apiKey:val('#keyDeepseek'),model:val('#modelDeepseek')||'deepseek-chat'};
+      k.qwen={apiKey:val('#keyQwen'),model:val('#modelQwen')||'qwen-vl-max'};
+      k.openai={apiKey:val('#keyOpenai'),model:val('#modelOpenai')||'gpt-4o'};
+      k.moonshot={apiKey:val('#keyMoonshot'),model:val('#modelMoonshot')||'moonshot-v1-8k'};
+      k.custom={apiKey:val('#keyCustom'),model:val('#modelCustom'),baseUrl:val('#baseCustom')};
+      const route=val('#cfgRoute')||'auto';
+      S.aiConfig={...S.aiConfig,mode:$('#cfgMode').value,route,keys:k,
+        // 兼容旧字段：保留主 Key 指向路由首选，避免其它旧逻辑读空
+        provider:route!=='auto'?route:'deepseek',
+        apiKey:k[route!=='auto'?route:'deepseek'].apiKey};
+      save(); cfgCard.classList.add('hidden');
+      const m=document.querySelector('.ai-mode');
+      m.classList.toggle('api',S.aiConfig.mode==='api');
+      m.lastChild.textContent=S.aiConfig.mode==='api'?'大模型模式':'专属智能模式';
+      const rt=route==='auto'?'智能自动':(PROVIDERS[route]?PROVIDERS[route].name:route);
+      document.querySelector('.ai-foot').textContent=S.aiConfig.mode==='api'?`大模型模式 · 路由「${rt}」：文字与图片会自动分配到对应服务商（需联网）。`:'专属智能模式：完全离线，基于你的数据与内置知识回答。';
+      const cnt=Object.values(k).filter(x=>x.apiKey&&x.apiKey.trim()).length;
+      toast(S.aiConfig.mode==='api'?`已保存 · ${cnt} 个服务商已配置 · 路由「${rt}」`:'已切换为专属智能模式（Key 已保存）');
+    };
+  }
+  // 定制四年规划 tab
+  if(page==='custom'){
+    $$('#cTabs .tab').forEach(t=>t.onclick=()=>{
+      $$('#cTabs .tab').forEach(x=>x.classList.toggle('active',x===t));
+      $$('.c-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.cp!==t.dataset.c));
+    });
+  }
+  // 四年规划
+  if(page==='fouryear'){
+    $$('#fyTabs .tab').forEach(t=>t.onclick=()=>{
+      $$('#fyTabs .tab').forEach(x=>x.classList.toggle('active',x===t));
+      $$('.fy-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.fyp!==t.dataset.fy));
+    });
+    $$('[data-task]').forEach(c=>c.onchange=()=>{ S.tasks4yr[c.dataset.task]=c.checked; if(c.checked){const lb=document.querySelector(`label[for="${c.id}"]`);logAct('task','完成：'+(lb?lb.textContent:'四年规划任务'));} save(); updateFYProgress(); toast(c.checked?'已完成，很好':'已取消'); });
+    updateFYProgress();
+  }
+  // 90天 / 每周
+  if(page==='plan90'){
+    $$('[data-p90]').forEach(c=>c.onchange=()=>{S.plan90[c.dataset.p90]=c.checked;if(c.checked){const lb=document.querySelector(`label[for="${c.id}"]`);logAct('task','完成：'+(lb?lb.textContent:'90天计划任务'));}save();toast(c.checked?'已完成':'已取消');});
+    $$('[data-week]').forEach(c=>c.onchange=()=>{S.weekly[c.dataset.week]=c.checked;if(c.checked){const lb=document.querySelector(`label[for="${c.id}"]`);logAct('task','完成：'+(lb?lb.textContent:'每周任务'));}save();});
+  }
+  // 表达
+  if(page==='express'){
+    const cb=$('#ckBtn');
+    if(cb) cb.onclick=()=>{
+      if(!S.checkins.includes(todayKey())){S.checkins.push(todayKey());logAct('checkin','完成表达训练打卡');save();toast('打卡成功！连续 '+streak()+' 天');render('express');}
+    };
+    const addVp=$('#vpAdd');
+    if(addVp) addVp.onclick=()=>{
+      const body=$('#vpBody').value.trim();
+      if(!body){toast('请先写下观点');return;}
+      S.viewpoints.unshift({date:todayKey(),type:$('#vpType').value,title:$('#vpTitle').value.trim(),body});
+      logAct('viewpoint','写下一条观点');save();$('#vpBody').value='';$('#vpTitle').value='';renderViewpoints();toast('观点已保存');
+    };
+    renderViewpoints();
+  }
+  // 资产
+  if(page==='assets'){
+    ASSETS.forEach(a=>{
+      const add=$(`[data-aadd="${a.k}"]`);
+      if(add) add.onclick=()=>{
+        const inp=$(`[data-ainput="${a.k}"]`),v=inp.value.trim();
+        if(!v){toast('请输入内容');return;}
+        S.assets[a.k].unshift({date:todayKey(),text:v});logAct('asset','新增1项'+a.t);save();inp.value='';renderAssets();toast('已添加到'+a.t);
+      };
+      const inp=$(`[data-ainput="${a.k}"]`);
+      if(inp) inp.onkeydown=e=>{if(e.key==='Enter')add.click();};
+    });
+    renderAssets();
+  }
+  // 复盘
+  if(page==='review'){
+    const add=$('#rvAdd');
+    if(add) add.onclick=()=>{
+      const good=$('#rvGood').value.trim(),imp=$('#rvImprove').value.trim(),next=$('#rvNext').value.trim();
+      if(!good&&!imp&&!next){toast('请至少填写一项');return;}
+      S.reviews.unshift({date:todayKey(),type:$('#rvType').value,title:$('#rvTitle').value.trim(),good,imp,next});
+      logAct('review','完成一篇复盘');save();['#rvGood','#rvImprove','#rvNext','#rvTitle'].forEach(s=>$(s).value='');renderReviews();toast('复盘已保存');
+    };
+    renderReviews();
+  }
+  // 数据
+  if(page==='data') bindData();
+  // 今日打卡（dashboard）
+  if(page==='dash'){
+    const ct=$('#ckToday');
+    if(ct) ct.onchange=()=>{
+      if(ct.checked&&!S.checkins.includes(todayKey())){S.checkins.push(todayKey());logAct('checkin','完成表达训练打卡');save();render('dash');toast('今日表达训练已打卡');}
+      else if(!ct.checked){S.checkins=S.checkins.filter(x=>x!==todayKey());save();render('dash');toast('已取消打卡');}
+    };
+    const dcCopy=$('#dcCopy');
+    if(dcCopy) dcCopy.onclick=()=>{
+      const r=todayReport();
+      const text=`【我的今日成长日报 · ${todayKey()}】\n\n今天完成了：\n${r.items.length?r.items.map((i,x)=>(x+1)+'. '+i.t).join('\n'):'（暂无记录）'}\n\n${genDailyAnalysis()}`;
+      copyText(text);toast('日报已复制，可粘贴分享');
+    };
+    const dcAi=$('#dcAi');
+    if(dcAi) dcAi.onclick=dcDeepAnalysis;
+  }
+}
+
+function updateFYProgress(){
+  FOUR_YEAR.forEach(p=>{
+    const el=$(`[data-prog="${p.key}"]`); if(!el)return;
+    const done=p.tasks.filter((_,i)=>S.tasks4yr[p.key+'-'+i]).length;
+    el.textContent=`已完成 ${done} / ${p.tasks.length} 项`;
+  });
+}
+function renderViewpoints(){
+  const el=$('#vpList'); if(!el)return;
+  if(!S.viewpoints.length){el.innerHTML='<div class="empty">还没有记录。写下第一个观点吧。</div>';return;}
+  el.innerHTML=S.viewpoints.map((v,i)=>`<div class="record"><button class="del" data-vdel="${i}" title="删除">×</button>
+    <div class="meta"><span>${esc(v.date)} · ${esc(v.type)}</span></div>
+    ${v.title?`<div class="body" style="font-weight:700;margin-bottom:4px">${esc(v.title)}</div>`:''}
+    <div class="body">${esc(v.body)}</div></div>`).join('');
+  $$('[data-vdel]',el).forEach(b=>b.onclick=()=>{S.viewpoints.splice(+b.dataset.vdel,1);save();renderViewpoints();toast('已删除');});
+}
+function renderAssets(){
+  ASSETS.forEach(a=>{
+    const el=$(`[data-alist="${a.k}"]`); if(!el)return;
+    const list=S.assets[a.k];
+    $(`[data-acnt="${a.k}"]`).textContent=list.length+' 项';
+    if(!list.length){el.innerHTML='<div style="font-size:11px;color:var(--ink-3);padding:4px 0">暂无记录</div>';return;}
+    el.innerHTML=list.slice(0,8).map((it,i)=>`<div class="mini"><span>${esc(it.text)}</span><button data-adel="${a.k}-${i}" title="删除">×</button></div>`).join('');
+    $$('[data-adel]',el).forEach(b=>b.onclick=()=>{
+      const [k,i]=b.dataset.adel.split('-');S.assets[k].splice(+i,1);save();renderAssets();
+    });
+  });
+}
+function renderReviews(){
+  const el=$('#rvList'); if(!el)return;
+  if(!S.reviews.length){el.innerHTML='<div class="empty">还没有复盘记录。从这周开始吧。</div>';return;}
+  el.innerHTML=S.reviews.map((r,i)=>`<div class="record"><button class="del" data-rdel="${i}" title="删除">×</button>
+    <div class="meta"><span>${esc(r.date)} · ${r.auto?'<b style="background:var(--brand-soft);color:var(--brand);border-radius:100px;padding:2px 8px;font-size:10px;margin-right:5px">系统自动生成</b>':''}${esc(r.type)}${r.title?' · '+esc(r.title):''}</span></div>
+    ${r.good?`<div class="body" style="margin-bottom:6px">✓ ${esc(r.good)}</div>`:''}
+    ${r.imp?`<div class="body" style="margin-bottom:6px">△ ${esc(r.imp)}</div>`:''}
+    ${r.next?`<div class="body">→ ${esc(r.next)}</div>`:''}
+  </div>`).join('');
+  $$('[data-rdel]',el).forEach(b=>b.onclick=()=>{S.reviews.splice(+b.dataset.rdel,1);save();renderReviews();toast('已删除');});
+}
+function bindData(){
+  $('#exportBtn').onclick=()=>{
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='个人成长管理系统_备份_'+todayKey()+'.json';a.click();URL.revokeObjectURL(a.href);
+    toast('备份已导出');
+  };
+  $('#importBtn').onclick=()=>$('#importFile').click();
+  $('#importFile').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);S=migrateChats({...structuredClone(DEFAULT),...d},d);save();toast('导入成功');render('dash');}catch(err){toast('文件格式不正确');}};
+    r.readAsText(f);e.target.value='';
+  };
+  $('#clearBtn').onclick=()=>{
+    if(confirm('确定要清空所有数据吗？此操作不可恢复。建议先导出备份。')){
+      S=structuredClone(DEFAULT);save();toast('已清空');render('dash');
+    }
+  };
+  // GitHub 云同步
+  $('#ghSave').onclick=()=>{
+    S.github.owner=$('#ghOwner').value.trim();
+    S.github.repo=$('#ghRepo').value.trim();
+    S.github.branch=$('#ghBranch').value.trim()||'main';
+    S.github.path=$('#ghPath').value.trim()||'growth-data.json';
+    S.github.token=$('#ghToken').value.trim();
+    S.github.autoPush=$('#ghAuto').checked;
+    save();toast('配置已保存到本机');render('data');
+  };
+  $('#ghTestBtn').onclick=async()=>{
+    // 先写入当前输入框的值再测试
+    S.github.owner=$('#ghOwner').value.trim();S.github.repo=$('#ghRepo').value.trim();S.github.token=$('#ghToken').value.trim();
+    const st=$('#ghStatus');st.textContent='正在连接 GitHub…';
+    try{const j=await ghTest();st.innerHTML=`<span style="color:var(--ok)">✓ 连接成功：${esc(j.name)}（${j.private?'私有仓库 ✓':'公开仓库 ⚠ 数据文件对所有人可见，建议改为 Private'}），默认分支 ${esc(j.default_branch)}</span>`;save();}
+    catch(e){st.innerHTML=`<span style="color:#b1473c">✗ ${esc(e.message)}</span>`;}
+  };
+  $('#ghPush').onclick=async()=>{
+    // 同步输入框最新值
+    S.github.owner=$('#ghOwner').value.trim();S.github.repo=$('#ghRepo').value.trim();
+    S.github.branch=$('#ghBranch').value.trim()||'main';S.github.path=$('#ghPath').value.trim()||'growth-data.json';
+    S.github.token=$('#ghToken').value.trim();S.github.autoPush=$('#ghAuto').checked;save();
+    const st=$('#ghStatus');st.textContent='正在上传到云端…';
+    try{await ghWrite();st.innerHTML='<span style="color:var(--ok)">✓ 上传成功：本机数据已存到 GitHub。手机上打开同一链接，点「拉取云端 → 本机」即可看到。</span>';}
+    catch(e){st.innerHTML=`<span style="color:#b1473c">✗ ${esc(e.message)}</span>`;}
+  };
+  $('#ghPull').onclick=async()=>{
+    S.github.owner=$('#ghOwner').value.trim();S.github.repo=$('#ghRepo').value.trim();
+    S.github.branch=$('#ghBranch').value.trim()||'main';S.github.path=$('#ghPath').value.trim()||'growth-data.json';
+    S.github.token=$('#ghToken').value.trim();save();
+    if(!confirm('从云端拉取会覆盖本机当前数据。确定继续？'))return;
+    const st=$('#ghStatus');st.textContent='正在从云端拉取…';
+    try{await ghPull();st.innerHTML='<span style="color:var(--ok)">✓ 拉取成功：云端数据已同步到本机。</span>';render('data');}
+    catch(e){st.innerHTML=`<span style="color:#b1473c">✗ ${esc(e.message)}</span>`;}
+  };
+}
+
+/* ---------- date header ---------- */
+(function(){
+  const d=new Date();
+  const wd=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+  $('#todayStr').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${wd}`;
+  const h=d.getHours();
+  $('#greeting').textContent=h<6?'夜深了，注意休息':h<11?'早上好，开始新的一天':h<14?'中午好':h<18?'下午好，继续加油':'晚上好，别忘了复盘';
+})();
+
+/* ---------- nav events ---------- */
+$$('.nav-item').forEach(n=>n.onclick=()=>render(n.dataset.page));
+function closeSidebar(){$('#sidebar').classList.remove('open');$('#overlay').classList.remove('show');}
+$('#menuBtn').onclick=()=>{$('#sidebar').classList.add('open');$('#overlay').classList.add('show');};
+$('#overlay').onclick=closeSidebar;
+
+/* ---------- init ---------- */
+render('dash');
+</script>
+</body>
+</html>
