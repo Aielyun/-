@@ -281,6 +281,14 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .ai-quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .qchip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:100px;padding:7px 13px;font-size:12px;transition:.15s}
 .qchip:hover{border-color:var(--brand-2);color:var(--brand-2);background:#fff}
+/* AI 选择式提问：回答下方的可点击选项 */
+.msg-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.msg-choice{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--brand-2);background:var(--brand-soft);color:var(--brand);border-radius:100px;padding:7px 12px;font-size:11.5px;cursor:pointer;transition:.15s;max-width:100%;text-align:left}
+.msg-choice:hover{background:var(--brand);color:#fff;transform:translateY(-1px)}
+.msg-choice::before{content:'›';font-weight:700;font-size:14px;line-height:1}
+.guide-hint{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);margin:12px 0 0}
+.guide-hint b{color:var(--brand-2);cursor:pointer}
+.guide-hint b:hover{text-decoration:underline}
 .ai-inputbar{display:flex;gap:9px;align-items:flex-end;margin-top:12px}
 .ai-inputbar textarea{flex:1;min-height:46px;max-height:140px;resize:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);outline:none;transition:.15s;line-height:1.5}
 .ai-inputbar textarea:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px var(--brand-soft)}
@@ -955,6 +963,33 @@ const QUICK_Q = [
   '奖学金怎么准备？','我适合外贸还是公务员？','今天该做什么？',
   '怎么克服不敢表达？','怎么平衡学习和实习？'
 ];
+// ===== 选择式引导：把"要问用户的事"做成按钮，点一下即回答 =====
+const GUIDE_START=[
+  {label:'📊 看我的成长进度',send:'我现在进度怎么样？'},
+  {label:'📝 帮我拟简历/作品集',action:'resume'},
+  {label:'⚖️ 评估某个机会',action:'opportunity'},
+  {label:'🇬🇧 英语/四级怎么补',send:'四级基础弱怎么补？'},
+  {label:'🧭 外贸还是公务员',send:'我适合外贸还是公务员？'},
+  {label:'🎤 克服不敢表达',send:'怎么克服不敢表达？'},
+  {label:'✅ 今天该做什么',send:'今天该做什么？'},
+  {label:'✍️ 自定义输入',action:'type'}
+];
+// 多步引导流程：每个 action 是一连串问题，最后汇总成一次提问
+const GUIDE_FLOW={
+  resume:{title:'帮你拟简历 / 作品集',steps:[
+    {q:'这次要准备什么材料？',opts:[{label:'简历',v:'简历'},{label:'作品集',v:'作品集'},{label:'两个都要',v:'简历和作品集'}]},
+    {q:'用在什么场合？',opts:[{label:'实习申请',v:'实习申请'},{label:'课程/比赛展示',v:'课程展示'},{label:'先存着备用',v:'备用'}]},
+    {q:'目标方向是？',opts:[{label:'外贸/企业实习',v:'外贸方向'},{label:'公务员/事业单位',v:'公务员方向'},{label:'都还没定',v:'方向未定'}]},
+    {q:'手上有哪些材料可以放进去？',opts:[{label:'课程作业/报告',v:'课程作业和报告'},{label:'竞赛/证书',v:'竞赛和证书'},{label:'实习/社会实践',v:'实习实践'},{label:'我把图片文件传上来',v:'我上传了材料图片，请根据图片内容'}]}
+  ],build:a=>`请根据我的情况，帮我拟一份${a[0]}（用途：${a[1]}；目标：${a[2]}；素材：${a[3]}）。需要我补充什么可以直接问我。${a[3].includes('图片')?'我同时上传了相关材料图片，请结合图片内容。':''}`},
+  opportunity:{title:'评估一个机会值不值得',steps:[
+    {q:'这是什么类型的机会？',opts:[{label:'实习',v:'实习'},{label:'竞赛',v:'竞赛'},{label:'学生组织/项目',v:'学生组织或项目'},{label:'培训课程',v:'培训课程'}]},
+    {q:'大概要投入多少时间？',opts:[{label:'每周几小时',v:'每周几小时'},{label:'周末/短期',v:'周末短期'},{label:'长期占用',v:'长期占用较多时间'}]},
+    {q:'和你的目标相关吗？',opts:[{label:'外贸方向',v:'对外贸有帮助'},{label:'考公方向',v:'对考公有帮助'},{label:'都能加分',v:'两条路都加分'},{label:'不太确定',v:'不确定是否相关'}]},
+    {q:'能留下可写进简历的成果吗？',opts:[{label:'能拿证书/名次',v:'能拿到证书或名次'},{label:'能出报告/作品',v:'能产出报告或作品'},{label:'说不清',v:'成果不明确'}]}
+  ],build:a=>`请帮我评估这个机会值不值得投入：类型=${a[0]}，时间投入=${a[1]}，方向匹配=${a[2]}，成果产出=${a[3]}。请用你的五维框架给结论，并明确说该不该参加、为什么。${a[0]==='实习'?'我上传了该实习的招聘截图，请结合图片内容判断。':''}`}
+};
+let GUIDE_STATE=null; // {flow,idx,answers}
 PAGES.journey = ()=>{
   const list=S.milestones||[], vals=abilityStats();
   const terms=[...new Set(list.map(m=>m.term||termOf(m.date)))].sort().reverse();
@@ -2075,9 +2110,48 @@ function myProfile(){
 - 现有资源：参与老师团队学习（常被夸奖）、学生就业创业促进会、大学生创新产业大赛。
 - 时间偏好：每天额外投入不固定；冲突时尽量平衡；寒暑假愿意实习。
 - 实时数据：四年规划完成 ${fy.done}/${fy.total}（${fy.pct}%），90天计划 ${p90.done}/${p90.total}，表达打卡 ${S.checkins.length} 天（连续 ${streak()} 天），资产 ${assetTotal} 项，复盘 ${S.reviews.length} 篇。
-请以高级助理身份回答，语气专业、温暖、具体、可执行；多用结构化要点；不说空话；涉及机会时帮用户判断是否值得投入。用简体中文。`;
+请以高级助理身份回答，语气专业、温暖、具体、可执行；多用结构化要点；不说空话；涉及机会时帮用户判断是否值得投入。用简体中文。
+重要交互规则：用户是在手机上操作，不喜欢打字。每当你回答完、需要用户继续提供信息或选择下一步时，请在回复最后另起一段，严格按下面格式给出 2-4 个可点击选项（系统会把它们变成按钮）：
+<<<选项
+选项A文字
+选项B文字
+选项C文字
+>>>
+选项文字要简短具体（10字以内），代表用户可能的下一步。若回答已完结、无需用户再操作，则不要输出选项块。`;
 }
 
+// ===== 选择式引导流程控制 =====
+function handleGuideAction(action){
+  if(action==='type'){const inp=$('#aiInput');if(inp){inp.focus();inp.placeholder='输入你想问的……';}toast('直接在下方输入即可');return;}
+  const flow=GUIDE_FLOW[action];if(!flow)return;
+  GUIDE_STATE={key:action,idx:0,answers:[]};
+  pushGuideStep();
+}
+function pushGuideStep(){
+  if(!GUIDE_STATE)return;
+  const flow=GUIDE_FLOW[GUIDE_STATE.key],st=flow.steps[GUIDE_STATE.idx];
+  chatMsgs().push({role:'assistant',content:'好的，我们一步步来（'+flow.title+'）\n\n'+(GUIDE_STATE.idx+1)+'/'+flow.steps.length+' · '+st.q,opts:st.opts.map(o=>({label:o.label,send:o.v,guideNext:true}))});
+  touchChat();save();renderChat();
+  const box=$('#aiMsgs');if(box)box.scrollTop=box.scrollHeight;
+}
+// 选项点击后：如果是引导流程的下一步，记录答案并推进，不直接当普通问题发送
+function handleGuideAnswer(val){
+  if(GUIDE_STATE&&GUIDE_STATE.key){
+    GUIDE_STATE.answers.push(val);
+    GUIDE_STATE.idx++;
+    const flow=GUIDE_FLOW[GUIDE_STATE.key];
+    if(GUIDE_STATE.idx<flow.steps.length){pushGuideStep();return true;}
+    const finalText=flow.build(GUIDE_STATE.answers);
+    GUIDE_STATE=null;
+    // 流程结束：清除引导步骤消息上的按钮，避免旧按钮被重复点击导致错乱
+    chatMsgs().forEach(m=>{if(m.opts){m.opts=m.opts.filter(o=>!o.guideNext);if(!m.opts.length)delete m.opts;}});
+    save();
+    // 以用户身份记下这次"填表式"回答，再走正常发送流程
+    sendChat(finalText);
+    return true;
+  }
+  return false;
+}
 // 本地智能引擎：基于用户数据与内置知识，离线回答
 function localReply(q){
   const s=q.toLowerCase();
@@ -2113,17 +2187,67 @@ function localReply(q){
   }
   return `我在，这个问题我记下了。🤝\n\n我是你的专属助理，最擅长帮你处理这几类事：\n\n· 成长规划与进度（你的四年路径、90天计划）\n· 英语攻坚（四级/六级的具体打法）\n· 奖学金与综测策略\n· 竞赛/实习机会评估（把具体情况告诉我，我按五维框架给结论）\n· 表达训练与内向破局\n· 外贸 vs 公务员的方向判断\n· 时间管理与优先级\n\n如果你想要更自由的通用对话（写作、查资料、脑暴等），点右上角「设置」切到「大模型模式」并填入 API Key，我就能升级为 ChatGPT 级对话，并自动带上你的画像。`;
 }
+// 本地回答 + 配套的下一步选项（点选即可继续，不用打字）
+function localReplyEx(q){
+  const s=(q||'').toLowerCase();
+  const has=(...ks)=>ks.some(k=>s.includes(k));
+  const text=localReply(q);
+  let opts=null;
+  if(has('进度','完成','怎么样','多少','状态','复盘'))
+    opts=[{label:'90天计划怎么排？',send:'90天计划怎么安排？'},{label:'今天该做什么',send:'今天该做什么？'},{label:'写一份复盘',send:'帮我写本周复盘'}];
+  else if(has('四级','六级','英语','单词','听力'))
+    opts=[{label:'每天怎么安排',send:'四级每天具体怎么安排？'},{label:'真题怎么刷',send:'四级真题怎么刷最有效？'},{label:'写作模板',send:'给我四级写作模板'}];
+  else if(has('奖学金','绩点','排名','综测','学业'))
+    opts=[{label:'先诊断学业位置',send:'怎么算绩点和专业排名？'},{label:'综测加分项有哪些',send:'综测有哪些加分项？'},{label:'怎么冲前30%',send:'怎么从现在冲到专业前30%？'}];
+  else if(has('竞赛','实习','机会','值得','要不要','选择','评估'))
+    opts=[{label:'用选项评估机会',action:'opportunity'},{label:'去哪找实习',send:'大一去哪找实习机会？'},{label:'怎么权衡时间',send:'怎么平衡机会和学业时间？'}];
+  else if(has('表达','内向','不敢','发言','说话','社交','自信','展示'))
+    opts=[{label:'怎么开口第一次',send:'小组讨论怎么开口？'},{label:'3分钟演讲结构',send:'给我一个3分钟表达模板'},{label:'汇报怎么准备',send:'成果汇报怎么准备？'}];
+  else if(has('外贸','公务员','公考','职业','方向','国考','省考','适合'))
+    opts=[{label:'现在该做什么',send:'双线并行现在该做什么？'},{label:'大三怎么分流',send:'大三怎么做分流判断？'},{label:'两条路都加分的事',send:'哪些事情对外贸和考公都加分？'}];
+  else if(has('简历','作品集','求职','拟'))
+    opts=[{label:'用选项一步步来',action:'resume'},{label:'简历怎么排版',send:'简历怎么排版比较专业？'},{label:'生成作品集',send:'帮我生成作品集大纲'}];
+  else opts=[{label:'📊 看成长进度',send:'我现在进度怎么样？'},{label:'📝 拟简历/作品集',action:'resume'},{label:'⚖️ 评估机会',action:'opportunity'},{label:'✅ 今天做什么',send:'今天该做什么？'}];
+  return{text,opts};
+}
 
 function renderChat(){
   const box=$('#aiMsgs'); if(!box)return;
   const msgs=chatMsgs();
   if(!msgs.length){
-    box.innerHTML=`<div class="msg"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg></div><div class="bubble">你好！我是你的专属 AI 助理 👋\n\n我知道你的情况：转专业的大一学生，勤奋内敛、有野心，正在攻四级，想拿奖学金又要实习，外贸和公务员双线走。\n\n问我任何关于成长的问题，或把一个竞赛/实习机会丢给我判断。想升级为 ChatGPT 级对话？点右上角「设置」填个 API Key 就行。</div></div>`;
+    box.innerHTML=`<div class="msg"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg></div><div class="bubble">你好！我是你的专属 AI 助理 👋\n\n我知道你的情况：转专业的大一学生，勤奋内敛、有野心，正在攻四级，想拿奖学金又要实习，外贸和公务员双线走。\n\n不用打字——直接点下面的选项，我就会一步步问你需要的信息，帮你把事情做完。也可以上传图片/文件让我看。</div>${choicesHTML('aiHelloOpts')}</div>`;
+    bindChoiceOpts(box);
     return;
   }
-  box.innerHTML=msgs.map(m=>`<div class="msg ${m.role==='user'?'me':''}">
+  box.innerHTML=msgs.map((m,i)=>`<div class="msg ${m.role==='user'?'me':''}">
     <div class="avatar ${m.role==='user'?'me':''}">${m.role==='user'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg>`}</div>
-    <div class="bubble">${esc(m.content)}${m.via?`<div class="msg-via">⚡ ${esc(m.via)}</div>`:''}${(m.atts&&m.atts.length)?`<div class="att-list">${m.atts.map(a=>a.dataUrl?`<div class="att-thumb"><img src="${a.dataUrl}"></div>`:`<span class="att-file">📎 ${esc(a.name||a.kind)}</span>`).join('')}</div>`:''}</div></div>`).join('');
+    <div class="bubble">${esc(m.content)}${m.via?`<div class="msg-via">⚡ ${esc(m.via)}</div>`:''}${(m.atts&&m.atts.length)?`<div class="att-list">${m.atts.map(a=>a.dataUrl?`<div class="att-thumb"><img src="${a.dataUrl}"></div>`:`<span class="att-file">📎 ${esc(a.name||a.kind)}</span>`).join('')}</div>`:''}${m.opts&&m.opts.length?choicesHTML('aiOpt-'+i,m.opts):''}</div></div>`).join('');
+  bindChoiceOpts(box);
+}
+// 生成选项按钮 HTML
+function choicesHTML(key,opts){
+  const list=opts||GUIDE_START;
+  return `<div class="msg-choices" data-opts="${key}">${list.map((o,i)=>`<button type="button" class="msg-choice" data-opt="${i}">${esc(o.label||o)}</button>`).join('')}</div>`;
+}
+// 绑定选项点击：点击即把选项当作用户回答发送
+function bindChoiceOpts(box){
+  if(!box)return;
+  $$('.msg-choices',box).forEach(c=>{
+    const key=c.dataset.opts;
+    let opts=null;
+    if(key==='aiHelloOpts') opts=GUIDE_START;
+    else if(key.indexOf('aiOpt-')===0){
+      const i=+key.slice(6);const m=chatMsgs()[i];opts=m&&m.opts;
+    }
+    c._opts=opts;
+    $$('.msg-choice',c).forEach(b=>b.onclick=()=>{
+      const o=(c._opts||[])[+b.dataset.opt];if(!o)return;
+      const val=typeof o==='string'?o:(o.send||o.label);
+      if(typeof o==='object'&&o.action){handleGuideAction(o.action);return;}
+      if(o&&o.guideNext&&handleGuideAnswer(val))return;
+      sendChat(val);
+    });
+  });
 }
 function fmtHistTime(ts){
   const diff=Date.now()-(ts||0);
@@ -2203,6 +2327,21 @@ function pickProvider(atts){
   const cfg=keys[pid];
   const provider=PROVIDERS[pid]||PROVIDERS.deepseek;
   return {pid,cfg,provider,reason,hasImg};
+}
+// 强制选一个支持视觉的服务商（用于图片自动识别，无视用户手动路由）
+function pickVisionProvider(atts){
+  const c=S.aiConfig||DEFAULT.aiConfig,keys=c.keys||{};
+  const hasKey=pid=>!!(keys[pid]&&keys[pid].apiKey&&keys[pid].apiKey.trim());
+  const order=['qwen','openai','moonshot','custom'];
+  for(const pid of order){
+    if(!hasKey(pid))continue;
+    const provider=PROVIDERS[pid]||PROVIDERS.qwen;
+    const model=keys[pid].model||provider.model||'';
+    if(provider.vision||VISION_RE.test(model)){
+      return{pid,cfg:keys[pid],provider,reason:'图片自动识别 · 选用视觉模型',hasImg:true};
+    }
+  }
+  return null;
 }
 // 判断当前实际生效的模型是否支持视觉
 function activeVision(atts){
@@ -2457,9 +2596,17 @@ async function callModel(text,atts,picked){
     body:JSON.stringify({model,messages:[{role:'system',content:myProfile()},...history,{role:'user',content:userContent}],temperature:0.7})});
   if(!res.ok){ const t=await res.text(); throw new Error('接口返回 '+res.status+'：'+t.slice(0,120)); }
   const data=await res.json();
-  const content=data.choices?.[0]?.message?.content;
+  let content=data.choices?.[0]?.message?.content;
   if(!content) throw new Error('未收到有效回复');
-  return {content,via:{name:p.name||picked.pid,model,reason:picked.reason}};
+  // 解析 <<<选项 ... >>> 块 → 变成可点击按钮
+  let opts=null;
+  const m=content.match(/<<<选项\s*\n([\s\S]*?)\n>>>/);
+  if(m){
+    opts=m[1].split('\n').map(x=>x.trim().replace(/^[-*·\d.\s]+/,'')).filter(Boolean).slice(0,4).map(x=>({label:x,send:x}));
+    content=content.replace(m[0],'').trim();
+    if(!opts.length)opts=null;
+  }
+  return {content,opts,via:{name:p.name||picked.pid,model,reason:picked.reason}};
 }
 
 const TOOL_PROMPTS={
@@ -2475,12 +2622,12 @@ async function sendChat(text){
   const input=$('#aiInput'); if(input)input.value='';
   const hasImg=atts.some(a=>a.kind==='image'||a.kind==='video');
   const mode=S.aiConfig&&S.aiConfig.mode;
-  // 本地模式遇到图片：给出明确降级提示
-  if(hasImg&&mode!=='api'){
-    chatMsgs().push({role:'user',content:(text||'[上传了图片/视频]')+'\n（附图 '+(atts.filter(a=>a.kind==='image').length+atts.filter(a=>a.kind==='video').length)+' 份）'});
-    chatMsgs().push({role:'assistant',content:'📷 我看到了你上传的图片/视频，但"看图理解"需要多模态大模型，当前的「专属智能模式」读不了图片。\n\n请点右上角「设置」：\n① 运行模式选「大模型模式」\n② 在「通义千问（百炼）」一栏填入 API Key（新用户有 100 万免费 Token）\n③ 路由保持「自动」——系统会自己用视觉模型处理图片\n\n设置好后再发一次，我就能帮你解题、看图表、总结视频了。'});
-    touchChat(true); save();renderChat();return;
-  }
+  const cfg0=S.aiConfig||DEFAULT.aiConfig;
+  const keyOf=pid=>!!(cfg0.keys&&cfg0.keys[pid]&&cfg0.keys[pid].apiKey&&cfg0.keys[pid].apiKey.trim());
+  // 图片自动识别：只要配置了任意视觉模型 Key，就自动走视觉模型，无需手动切换模式
+  const visionReady=keyOf('qwen')||keyOf('openai')||keyOf('moonshot');
+  const anyKey=(cfg0.keys&&Object.values(cfg0.keys).some(k=>k.apiKey&&k.apiKey.trim()))||false;
+  const autoVision=hasImg&&visionReady; // 有图 + 有视觉Key → 自动识图
   // 表格文本在本地也可做基础统计
   let localText=text;
   const tables=atts.filter(a=>a.kind==='table'&&a.text);
@@ -2496,27 +2643,35 @@ async function sendChat(text){
     box.appendChild(typing); box.scrollTop=box.scrollHeight;
   }
   const cfg=S.aiConfig||DEFAULT.aiConfig;
-  let reply, via='';
+  let reply, via='', replyOpts=null;
   const tool=S.toolMode?TOOL_PROMPTS[S.toolMode]:null;
   const finalText=tool?tool.prefix+'\n\n用户的需求：'+(text||'请开始'):localText;
-  const picked=pickProvider(atts);
-  const anyKey=Object.values(cfg.keys||{}).some(k=>k.apiKey&&k.apiKey.trim());
-  if(cfg.mode==='api'&&anyKey){
+  // 有图时强制选视觉模型，避免"有视觉Key但路由到文字模型"导致看不了图
+  const picked=hasImg?(pickVisionProvider(atts)||pickProvider(atts)):pickProvider(atts);
+  const useApi=(cfg.mode==='api'&&anyKey)||autoVision;
+  if(useApi){
     if(!picked){
-      reply='🔑 大模型模式已开启，但还没检测到可用的 API Key。\n\n请点右上角「设置」，在 DeepSeek 或通义千问（百炼）的 Key 栏粘贴密钥并保存。两个都填最理想：文字自动走 DeepSeek，看图/视频自动走百炼。';
-    }else if(hasImg&&!activeVision(atts)){
-      reply='🖼️ 当前路由到的模型可能不支持看图。请到「设置」给「通义千问（百炼）」填上 Key（模型名 qwen-vl-max），或把路由改为「自动」，系统会自动选视觉模型处理图片。';
+      reply=hasImg?'📷 检测到你上传了图片/视频，但还没配置能看图的模型。\n\n点右上角「设置」，在「通义千问（百炼）」一栏填入 API Key（模型名保持 qwen-vl-max，新用户有 100 万免费 Token）。\n\n保存后**直接再发一次**，系统会自动识别图片——不用切换任何模式。':
+        '🔑 大模型模式已开启，但还没检测到可用的 API Key。\n\n请点右上角「设置」，在 DeepSeek 或通义千问（百炼）的 Key 栏粘贴密钥并保存。';
     }else{
-      try{ const r=await callModel(finalText,atts,picked); reply=r.content; via=' · '+r.via.name+(r.via.model?'（'+r.via.model+'）':''); }
-      catch(e){ reply='调用大模型失败：'+e.message+'\n\n可能原因：API Key 不正确、余额不足、网络问题，或该服务商不支持浏览器直接调用（跨域限制）。你可以切回「专属智能模式」继续使用，或检查设置。'; }
+      try{ const r=await callModel(finalText,atts,picked); reply=r.content; replyOpts=r.opts||null; via=' · '+r.via.name+(r.via.model?'（'+r.via.model+'）':''); }
+      catch(e){ reply='调用大模型失败：'+e.message+'\n\n可能原因：API Key 不正确、余额不足、网络问题或跨域限制。你可以继续用「专属智能模式」，或到设置检查 Key。'; }
     }
   }else{
     await new Promise(r=>setTimeout(r,450));
-    reply=tool?localToolReply(S.toolMode,text,tables):localReply(localText);
+    if(tool){ reply=localToolReply(S.toolMode,text,tables); }
+    else{
+      const lr=localReplyEx(localText);
+      reply=lr.text; replyOpts=lr.opts;
+    }
+    // 有图但没配视觉 Key：明确告知图片未被读取，避免用户误以为已识别
+    if(hasImg){
+      reply='📷 收到你的图片/视频。当前还没配置「看图」模型，所以我只回答了文字部分，**图片内容暂时读不到**。\n\n想让我真正看懂图片（解题、看图表、读文档），点右上角「设置」→ 在「通义千问（百炼）」填入 API Key（新用户有 100 万免费 Token）并保存。之后**直接发图就行，系统会自动识别，不用切换模式**。\n\n——————\n\n'+reply;
+    }
   }
   if(typing)typing.remove();
   S.toolMode='';updateToolHint();
-  chatMsgs().push({role:'assistant',content:reply,via:via||undefined}); touchChat(); save(); renderChat();
+  chatMsgs().push({role:'assistant',content:reply,via:via||undefined,opts:replyOpts||undefined}); touchChat(); save(); renderChat();
   if(box)box.scrollTop=box.scrollHeight;
 }
 function localToolReply(tool,text,tables){
@@ -2717,11 +2872,15 @@ function bindPage(page){
       }
       switchChat(id);mask.classList.add('hidden');renderChat();updateToolHint();
     };
-    $('#cfgMode').onchange=e=>{ // 切换模式时即时更新顶部标识
+    $('#cfgMode').onchange=e=>{ // 切换模式即时生效并保存（无需再点保存）
       const mode=e.target.value;
+      if(!S.aiConfig)S.aiConfig=structuredClone(DEFAULT.aiConfig);
+      S.aiConfig.mode=mode;save();
       const m=document.querySelector('.ai-mode');
-      m.classList.toggle('api',mode==='api');
-      m.lastChild.textContent=mode==='api'?'大模型模式':'专属智能模式';
+      if(m){m.classList.toggle('api',mode==='api');m.lastChild.textContent=mode==='api'?'大模型模式':'专属智能模式';}
+      const ft=document.querySelector('.ai-foot');
+      if(ft)ft.textContent=mode==='api'?`大模型模式 · 有图片会自动用视觉模型识别（需联网）。`:'专属智能模式：离线免费；上传图片时若有视觉 Key 会自动识别。';
+      toast(mode==='api'?'已切到大模型模式（自动识图已开启）':'已切到专属智能模式');
     };
     $('#cfgSave').onclick=()=>{
       const val=id=>$(id)?$(id).value.trim():'';
