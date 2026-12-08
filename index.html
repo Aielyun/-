@@ -296,6 +296,10 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .send:hover{background:var(--brand-2)}.send:disabled{opacity:.5}
 .send svg{width:20px;height:20px}
 .ai-foot{font-size:11px;color:var(--ink-3);text-align:center;margin-top:8px}
+.ai-foot.warn-txt{color:#b26a00}
+.cfg-status{font-size:12px;line-height:1.65;padding:10px 12px;border-radius:9px;margin:0 0 14px}
+.cfg-status.warn{background:#fff7e6;color:#8a5a00;border:1px solid #ffe0a3}
+.cfg-status.ok{background:#eaf7ee;color:#1f6b3a;border:1px solid #bfe6ca}
 /* AI 工具箱 */
 .ai-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .ai-tool{flex:1;min-width:110px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:11px 8px;cursor:pointer;transition:.15s;text-align:center;color:var(--ink-2)}
@@ -340,10 +344,10 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .key-more .key-section{border:none;background:transparent;padding:6px 0 14px;border-top:1px solid var(--line)}
 @media(max-width:720px){.ai-wrap{height:auto;min-height:0}.ai-msgs{height:58vh}.cfg-grid{grid-template-columns:1fr}.msg{max-width:92%}.key-sec-head{flex-wrap:wrap}.key-badge{margin-left:47px}}
 /* AI 历史对话抽屉 */
-.hist-mask{position:fixed;inset:0;background:rgba(15,25,22,.45);z-index:90;display:flex;justify-content:flex-end}
+.hist-mask{position:fixed;inset:0;background:rgba(15,25,22,.45);z-index:90;display:flex;justify-content:flex-start}
 .hist-mask.hidden{display:none}
-.hist-panel{width:min(430px,94vw);height:100%;background:var(--surface);box-shadow:-10px 0 34px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px;padding:18px;animation:histIn .22s ease}
-@keyframes histIn{from{transform:translateX(22px);opacity:.5}to{transform:translateX(0);opacity:1}}
+.hist-panel{width:min(430px,94vw);height:100%;background:var(--surface);box-shadow:10px 0 34px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px;padding:18px;animation:histIn .22s ease}
+@keyframes histIn{from{transform:translateX(-22px);opacity:.5}to{transform:translateX(0);opacity:1}}
 .hist-head{display:flex;align-items:center;gap:10px}
 .hist-head b{flex:1;font-size:16px;color:var(--ink)}
 .hist-x{border:0;background:transparent;font-size:26px;line-height:1;color:var(--ink-3);cursor:pointer;padding:0 4px}
@@ -354,8 +358,8 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface-2);cursor:pointer;transition:.15s;position:relative}
 .hist-item:hover{border-color:var(--brand-2);background:#fff}
 .hist-item.active{border-color:var(--brand);background:var(--brand-soft)}
-.hist-title{font-size:13px;font-weight:700;color:var(--ink);padding-right:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hist-sub{font-size:11.5px;color:var(--ink-3);margin-top:5px;line-height:1.5;padding-right:58px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hist-title{font-size:13px;font-weight:700;color:var(--ink);padding-right:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-sub{font-size:11.5px;color:var(--ink-3);margin-top:5px;line-height:1.5;padding-right:92px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hist-meta{display:flex;gap:10px;font-size:10.5px;color:var(--ink-3);margin-top:7px}
 .hist-ops{position:absolute;top:8px;right:8px;display:flex;gap:1px}
 .hist-op{border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--ink-3);padding:4px 5px;border-radius:6px}
@@ -363,6 +367,39 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .hist-empty{text-align:center;color:var(--ink-3);font-size:12.5px;padding:46px 10px;line-height:1.8}
 .hist-foot{font-size:11px;color:var(--ink-3);text-align:center;border-top:1px solid var(--line);padding-top:10px}
 @media(max-width:720px){.hist-panel{width:100vw}}
+/* ===== 话题条 / 标签筛选 / 消息操作 ===== */
+.topic-bar{display:flex;flex-direction:column;gap:9px;padding:11px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.tb-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tb-now{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.tb-now b{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}
+.tn-badge{font-size:10.5px;padding:3px 8px;border-radius:999px;color:#fff;font-weight:600;white-space:nowrap}
+.tn-count{font-size:10.5px;color:var(--ink-3)}
+.tb-ops{display:flex;gap:6px;flex:0 0 auto}
+.tb-quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.tb-quick::-webkit-scrollbar{height:4px}
+.tq-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:11.5px;color:var(--ink-2);cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.tq-chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-2);font-weight:700}
+.tq-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.topic-filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tf-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:6px 11px;font-size:11.5px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.tf-chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-2);font-weight:700}
+.tf-chip small{opacity:.7;margin-left:3px}
+.topic-tag{display:inline-block;font-size:10px;color:#fff;padding:2px 7px;border-radius:999px;margin-right:5px;vertical-align:1px}
+.msg-ops{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;padding-top:7px;border-top:1px dashed var(--line)}
+.msg-op{border:0;background:transparent;color:var(--ink-3);font-size:11px;cursor:pointer;padding:3px 7px;border-radius:6px;line-height:1.4}
+.msg-op:hover{background:rgba(0,0,0,.06);color:var(--brand-2)}
+.msg.me .msg-ops{border-top-color:rgba(255,255,255,.28)}
+.msg.me .msg-op{color:rgba(255,255,255,.88)}
+.msg.me .msg-op:hover{background:rgba(255,255,255,.18);color:#fff}
+.topic-pick{position:fixed;inset:0;background:rgba(15,25,22,.5);z-index:95;display:flex;align-items:center;justify-content:center;padding:20px}
+.topic-pick.hidden{display:none}
+.tp-card{background:var(--surface);border-radius:16px;padding:20px;width:min(390px,94vw);max-height:82vh;overflow-y:auto;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.tp-card h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
+.tp-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.tp-item{border:1px solid var(--line);border-radius:10px;padding:10px 9px;background:var(--surface-2);cursor:pointer;text-align:left;font-size:12.5px;color:var(--ink);line-height:1.4}
+.tp-item:hover{border-color:var(--brand-2);background:var(--brand-soft)}
+.tp-item i{font-style:normal;margin-right:5px}
+@media(max-width:720px){.tb-now b{max-width:44%}.tb-ops{width:100%}}
 
 /* ---------- Growth journey ---------- */
 /* 成长历程草稿恢复条 */
@@ -656,12 +693,41 @@ function migrateChats(target,src){
   return target;
 }
 const TOOL_ICON={ppt:'📊',data:'📈',math:'🧮',video:'🎬'};
+/* ===== 话题标签体系：每段对话归属一个话题，可按话题查找 ===== */
+const TOPICS=[
+  {id:'cet',   name:'英语 / 四六级', icon:'🔤', color:'#3b6fd4', kw:['四级','六级','英语','单词','听力','阅读','翻译','口语','雅思','托福','词汇']},
+  {id:'study', name:'学业 / 课程',   icon:'📚', color:'#4a6fa5', kw:['课程','作业','论文','考试','绩点','奖学金','综测','转专业','上课','笔记','期末','专业课']},
+  {id:'comp',  name:'竞赛 / 项目',   icon:'🏆', color:'#b0483c', kw:['竞赛','比赛','项目','答辩','立项','大创','挑战杯','建模','课题','作品']},
+  {id:'intern',name:'实习 / 实践',   icon:'💼', color:'#c07a1e', kw:['实习','实践','兼职','企业','岗位','社会实践','调研','兼职','工作经历']},
+  {id:'resume',name:'简历 / 作品集', icon:'📄', color:'#7a4fb5', kw:['简历','作品集','HR','面试','求职','自我介绍','自荐','投递','网申']},
+  {id:'expr',  name:'表达训练',      icon:'🗣', color:'#1f8a70', kw:['表达','演讲','发言','汇报','上台','社恐','内向','口才','沟通','胆量']},
+  {id:'plan',  name:'规划 / 复盘',   icon:'🗺', color:'#2f7a55', kw:['规划','计划','复盘','总结','日报','周报','目标','进度','90天','四年','打卡','安排']},
+  {id:'career',name:'方向决策',      icon:'🧭', color:'#8a5a20', kw:['外贸','公务员','考公','方向','选择','职业','考研','出路','国贸','编制']},
+  {id:'other', name:'其它 / 闲聊',   icon:'💬', color:'#6b7772', kw:[]}
+];
+function topicInfo(id){ return TOPICS.find(t=>t.id===id)||TOPICS[TOPICS.length-1]; }
+function chatTitle(c){ const t=c&&c.title; return (!t||t==='新对话')?'新话题':t; }
+function autoTopic(text){
+  const s=(text||'').toLowerCase();
+  let best=null,bestN=0;
+  TOPICS.forEach(t=>{
+    if(!t.kw.length)return;
+    let n=0;t.kw.forEach(k=>{if(s.includes(k.toLowerCase()))n++;});
+    if(n>bestN){bestN=n;best=t.id;}
+  });
+  return best||'other';
+}
+function chatTopic(c){
+  if(c&&c.topic)return c.topic;
+  const u=(c&&c.messages||[]).find(m=>m.role==='user');
+  return u?autoTopic(u.content||''):'other';
+}
 function newChatId(){ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function curChat(){
   if(!Array.isArray(S.chats)) S.chats=[];
   let c=S.chats.find(x=>x.id===S.activeChatId);
   if(!c){
-    c={id:newChatId(),title:'新对话',created:todayKey(),updated:Date.now(),messages:[]};
+    c={id:newChatId(),title:'新话题',created:todayKey(),updated:Date.now(),messages:[],topic:''};
     S.chats.unshift(c); S.activeChatId=c.id;
   }
   return c;
@@ -669,16 +735,26 @@ function curChat(){
 function chatMsgs(){ return curChat().messages; }
 function touchChat(autoTitle){
   const c=curChat(); c.updated=Date.now();
-  if(autoTitle&&(!c.title||c.title==='新对话')){
+  // 没指定标签时，按第一条提问自动归类话题
+  if(!c.topic){
     const u=(c.messages||[]).find(m=>m.role==='user');
-    let t=((u&&u.content)||'新对话').replace(/\s+/g,' ').replace(/（附.*?）/g,'').slice(0,18)||'新对话';
+    if(u)c.topic=autoTopic(u.content||'');
+  }
+  if(autoTitle&&(!c.title||c.title==='新对话'||c.title==='新话题')){
+    const u=(c.messages||[]).find(m=>m.role==='user');
+    let t=((u&&u.content)||'新话题').replace(/\s+/g,' ').replace(/（附.*?）/g,'').slice(0,18)||'新话题';
     if(S.toolMode&&TOOL_ICON[S.toolMode]) t=TOOL_ICON[S.toolMode]+' '+t;
     c.title=t;
   }
   return c;
 }
-function newChat(){
-  const c={id:newChatId(),title:'新对话',created:todayKey(),updated:Date.now(),messages:[]};
+function newChat(topic){
+  // 当前话题还没聊过就复用，避免攒一堆空话题
+  const cur=(S.chats||[]).find(x=>x.id===S.activeChatId);
+  if(cur&&!(cur.messages||[]).length){
+    cur.topic=topic||'';cur.updated=Date.now();save();return cur;
+  }
+  const c={id:newChatId(),title:'新话题',created:todayKey(),updated:Date.now(),messages:[],topic:topic||''};
   if(!Array.isArray(S.chats)) S.chats=[];
   S.chats.unshift(c); S.activeChatId=c.id; save();
   return c;
@@ -1230,6 +1306,7 @@ PAGES.ai = ()=>{
   const isApi=cfg.mode==='api';
   const route=cfg.route||'auto';
   const keyStatus=(pid)=>keys[pid]&&keys[pid].apiKey&&keys[pid].apiKey.trim()?'已配置':'未配置';
+  const visionOn=keyStatus('qwen')==='已配置'||keyStatus('openai')==='已配置'||keyStatus('moonshot')==='已配置';
   return `
   <div class="card">
     <div class="ai-top">
@@ -1240,9 +1317,16 @@ PAGES.ai = ()=>{
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <div class="ai-mode ${isApi?'api':''}"><span class="dot"></span>${isApi?'大模型模式':'专属智能模式'}</div>
         <button class="btn ghost sm" id="aiCfgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>设置</button>
-        <button class="btn ghost sm" id="aiHistBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>历史</button>
-        <button class="btn ghost sm" id="aiClearBtn">新对话</button>
+        <button class="btn ghost sm" id="aiHistBtn">☰ 全部话题</button>
+        <button class="btn ghost sm" id="aiClearBtn">＋ 新话题</button>
       </div>
+    </div>
+    <div class="topic-bar" id="topicBar">
+      <div class="tb-top">
+        <div class="tb-now"><span class="tn-badge" id="tnBadge">💬 其它</span><b id="tnTitle">新话题</b><span class="tn-count" id="tnCount"></span></div>
+        <div class="tb-ops"><button class="btn ghost sm" id="tnTag">改标签</button></div>
+      </div>
+      <div class="tb-quick" id="tbQuick"></div>
     </div>
     <div class="ai-wrap">
       <div class="ai-msgs" id="aiMsgs"></div>
@@ -1261,22 +1345,33 @@ PAGES.ai = ()=>{
         <button class="send" id="aiSend" aria-label="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
       </div>
       <div class="attach-bar" id="aiAttachBar"></div>
-      <div class="ai-foot">${isApi?`大模型模式 · 路由「${route==='auto'?'智能自动':(PROVIDERS[route]?PROVIDERS[route].name:route)}」：文字与图片会自动分配到对应服务商（需联网）。`:'专属智能模式：完全离线，基于你的数据与内置知识回答。'}对话自动保存在本设备 · 点「历史」可查找任意旧对话。</div>
+      <div class="ai-foot ${!visionOn&&isApi?'warn-txt':''}">${isApi?`大模型模式 · 路由「${route==='auto'?'智能自动':(PROVIDERS[route]?PROVIDERS[route].name:route)}」：文字与图片会自动分配到对应服务商（需联网）。${visionOn?'':' ⚠️ 未填看图 Key，图片/视频暂时读不到。'}`:'专属智能模式：完全离线，基于你的数据与内置知识回答。'}对话自动保存在本设备 · 点「全部话题」按话题查找任意旧对话。</div>
     </div>
   </div>
 
   <div class="hist-mask hidden" id="histMask">
     <div class="hist-panel">
-      <div class="hist-head"><b>历史对话</b><button class="btn ghost sm" id="histNew">＋ 新对话</button><button class="hist-x" id="histClose" aria-label="关闭">×</button></div>
-      <input id="histSearch" class="hist-search" placeholder="搜索标题或对话内容，如「四级」「RCEP」……">
+      <div class="hist-head"><b>我的话题</b><button class="btn ghost sm" id="histNew">＋ 新话题</button><button class="hist-x" id="histClose" aria-label="关闭">×</button></div>
+      <div class="topic-filters" id="topicFilters"></div>
+      <input id="histSearch" class="hist-search" placeholder="搜话题名或聊天内容，如「四级」「实习」……">
       <div class="hist-list" id="histList"></div>
-      <div class="hist-foot">共 <span id="histCount">0</span> 段对话 · 按最近更新排序 · 数据仅存本设备</div>
+      <div class="hist-foot">共 <span id="histCount">0</span> 个话题 · 点标签只看该类 · 仅存本设备</div>
+    </div>
+  </div>
+
+  <div class="topic-pick hidden" id="topicPick">
+    <div class="tp-card">
+      <h3>这次想聊什么话题？</h3>
+      <p class="sub" style="margin:4px 0 0">选一个标签，以后按话题就能直接找到这段对话。</p>
+      <div class="tp-list" id="tpList"></div>
+      <button class="btn ghost sm" id="tpSkip">随便聊聊（暂不分类）</button>
     </div>
   </div>
 
   <div class="card hidden" id="aiCfgCard">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>AI 助理设置</h2>
     <p class="sub">可同时保存多个服务商的 Key，系统会按任务自动分工：文字走 DeepSeek，看图/解题/视频自动走百炼视觉模型。Key 只存在你本设备。</p>
+    <div class="cfg-status ${visionOn?'ok':'warn'}" id="cfgVisionStatus">${visionOn?'✅ <b>看图能力已开启</b> —— 直接发图片/视频就会自动识别，不用切换模式。':'⚠️ <b>看图能力未开启</b> —— 你还没填「通义千问（百炼）」的 API Key，所以上传图片/视频时我只能回答文字部分。在下面「视觉模型」一栏填入 Key，再点「保存设置」即可。'}</div>
     <div class="cfg-grid">
       <div class="cfg-full"><label>运行模式</label>
         <select id="cfgMode"><option value="local" ${cfg.mode==='local'?'selected':''}>专属智能模式（离线，免费，懂你的数据）</option><option value="api" ${cfg.mode==='api'?'selected':''}>大模型模式（需 API Key，联网，ChatGPT 级）</option></select>
@@ -2123,6 +2218,19 @@ function myProfile(){
 // ===== 选择式引导流程控制 =====
 function handleGuideAction(action){
   if(action==='type'){const inp=$('#aiInput');if(inp){inp.focus();inp.placeholder='输入你想问的……';}toast('直接在下方输入即可');return;}
+  if(action==='openVisionKey'){
+    let card=$('#aiCfgCard');
+    if(!card){render('ai');card=$('#aiCfgCard');}
+    if(card){
+      card.classList.remove('hidden');
+      const sec=card.querySelector('.key-section.vision');
+      if(sec&&sec.scrollIntoView)sec.scrollIntoView({behavior:'smooth',block:'center'});
+      const inp=$('#keyQwen');
+      if(inp)setTimeout(()=>{try{inp.focus();}catch(e){}},400);
+      toast('把百炼 API Key 粘进输入框，再点底部「保存设置」');
+    }
+    return;
+  }
   const flow=GUIDE_FLOW[action];if(!flow)return;
   GUIDE_STATE={key:action,idx:0,answers:[]};
   pushGuideStep();
@@ -2211,8 +2319,39 @@ function localReplyEx(q){
   return{text,opts};
 }
 
+/* ===== 消息复制 / 旧问题一键重发（不用重新打字） ===== */
+function cleanQuestion(t){
+  return (t||'').replace(/\n?（附\s*\d+\s*个文件）\s*$/,'').replace(/（附[^）]*）/g,'').trim();
+}
+function fallbackCopy(t,cb){
+  const ta=document.createElement('textarea');
+  ta.value=t;ta.style.cssText='position:fixed;left:-9999px;opacity:0';
+  document.body.appendChild(ta);ta.select();
+  let done=false;try{done=document.execCommand('copy');}catch(e){}
+  ta.remove();done?cb():toast('复制失败，请长按文字手动复制');
+}
+function copyMsgText(t){
+  const ok=()=>toast('已复制，可直接粘贴');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok).catch(()=>fallbackCopy(t,ok));
+  else fallbackCopy(t,ok);
+}
+function bindMsgOps(box){
+  if(!box)return;
+  $$('.msg-op',box).forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,m=chatMsgs()[i];if(!m)return;
+    const act=b.dataset.act,t=cleanQuestion(m.content);
+    if(act==='copy'){copyMsgText(m.content||'');return;}
+    if(!t){toast('这条消息没有可复用的文字');return;}
+    if(act==='resend')sendChat(t);
+    else if(act==='fill'){
+      const inp=$('#aiInput');
+      if(inp){inp.value=t;inp.focus();toast('已填回输入框，改几个字再发即可');}
+    }
+  });
+}
 function renderChat(){
   const box=$('#aiMsgs'); if(!box)return;
+  renderTopicNow();
   const msgs=chatMsgs();
   if(!msgs.length){
     box.innerHTML=`<div class="msg"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg></div><div class="bubble">你好！我是你的专属 AI 助理 👋\n\n我知道你的情况：转专业的大一学生，勤奋内敛、有野心，正在攻四级，想拿奖学金又要实习，外贸和公务员双线走。\n\n不用打字——直接点下面的选项，我就会一步步问你需要的信息，帮你把事情做完。也可以上传图片/文件让我看。</div>${choicesHTML('aiHelloOpts')}</div>`;
@@ -2221,8 +2360,9 @@ function renderChat(){
   }
   box.innerHTML=msgs.map((m,i)=>`<div class="msg ${m.role==='user'?'me':''}">
     <div class="avatar ${m.role==='user'?'me':''}">${m.role==='user'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg>`}</div>
-    <div class="bubble">${esc(m.content)}${m.via?`<div class="msg-via">⚡ ${esc(m.via)}</div>`:''}${(m.atts&&m.atts.length)?`<div class="att-list">${m.atts.map(a=>a.dataUrl?`<div class="att-thumb"><img src="${a.dataUrl}"></div>`:`<span class="att-file">📎 ${esc(a.name||a.kind)}</span>`).join('')}</div>`:''}${m.opts&&m.opts.length?choicesHTML('aiOpt-'+i,m.opts):''}</div></div>`).join('');
+    <div class="bubble">${esc(m.content)}${m.via?`<div class="msg-via">⚡ ${esc(m.via)}</div>`:''}${(m.atts&&m.atts.length)?`<div class="att-list">${m.atts.map(a=>a.dataUrl?`<div class="att-thumb"><img src="${a.dataUrl}"></div>`:`<span class="att-file">📎 ${esc(a.name||a.kind)}</span>`).join('')}</div>`:''}${m.opts&&m.opts.length?choicesHTML('aiOpt-'+i,m.opts):''}<div class="msg-ops"><button class="msg-op" data-act="copy" data-i="${i}" title="复制这条内容">📋 复制</button>${m.role==='user'?`<button class="msg-op" data-act="resend" data-i="${i}" title="直接重新发送，不用重新打字">🔁 重发</button><button class="msg-op" data-act="fill" data-i="${i}" title="填回输入框，改几个字再发">✎ 改写</button>`:''}</div></div></div>`).join('');
   bindChoiceOpts(box);
+  bindMsgOps(box);
 }
 // 生成选项按钮 HTML
 function choicesHTML(key,opts){
@@ -2257,29 +2397,82 @@ function fmtHistTime(ts){
   if(diff<604800000)return Math.floor(diff/86400000)+' 天前';
   return localKey(new Date(ts||Date.now()));
 }
+let HIST_TOPIC='all';        // 侧栏当前筛选的话题标签
+let TOPIC_PICK_MODE='new';   // 标签弹层用途：new=新建话题 / tag=改当前话题标签
+
+function renderTopicFilters(){
+  const box=$('#topicFilters');if(!box)return;
+  const all=S.chats||[];
+  const chips=[{id:'all',name:'全部',icon:'📚',n:all.length}].concat(
+    TOPICS.map(t=>({id:t.id,name:t.name,icon:t.icon,n:all.filter(c=>chatTopic(c)===t.id).length}))
+          .filter(t=>t.n>0||t.id==='other'));
+  box.innerHTML=chips.map(t=>`<button class="tf-chip ${HIST_TOPIC===t.id?'on':''}" data-topic="${t.id}">${t.icon} ${esc(t.name)}<small>${t.n}</small></button>`).join('');
+  $$('.tf-chip',box).forEach(b=>b.onclick=()=>{HIST_TOPIC=b.dataset.topic;renderTopicFilters();renderHist();});
+}
+// 常驻话题条：显示当前话题 + 可横向滑动切换其它话题
+function renderTopicNow(){
+  const c=curChat(),t=topicInfo(chatTopic(c));
+  const badge=$('#tnBadge'),title=$('#tnTitle'),cnt=$('#tnCount'),quick=$('#tbQuick');
+  if(badge){badge.textContent=t.icon+' '+t.name;badge.style.background=t.color;}
+  if(title)title.textContent=chatTitle(c);
+  if(cnt)cnt.textContent=(c.messages||[]).length?c.messages.length+' 条消息':'还没开始聊';
+  if(quick){
+    const all=(S.chats||[]).slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+    quick.innerHTML=all.map(x=>{
+      const ti=topicInfo(chatTopic(x));
+      return `<button class="tq-chip ${x.id===S.activeChatId?'on':''}" data-chat="${x.id}"><span class="tq-dot" style="background:${ti.color}"></span>${esc(chatTitle(x))}</button>`;
+    }).join('');
+    $$('.tq-chip',quick).forEach(b=>b.onclick=()=>{
+      switchChat(b.dataset.chat);renderChat();updateToolHint();
+      const mask=$('#histMask');if(mask)mask.classList.add('hidden');
+      const x=(S.chats||[]).find(y=>y.id===b.dataset.chat);
+      toast('已切换到「'+chatTitle(x)+'」');
+    });
+  }
+}
+// 选择式开新话题 / 改标签：不用打字
+function renderTopicPick(mode){
+  TOPIC_PICK_MODE=mode||'new';
+  const box=$('#tpList');if(!box)return;
+  box.innerHTML=TOPICS.map(t=>`<button class="tp-item" data-topic="${t.id}"><i>${t.icon}</i>${esc(t.name)}</button>`).join('');
+  $$('.tp-item',box).forEach(b=>b.onclick=()=>{
+    const id=b.dataset.topic,t=topicInfo(id);
+    $('#topicPick').classList.add('hidden');
+    if(TOPIC_PICK_MODE==='tag'){
+      curChat().topic=id;touchChat();save();renderChat();renderTopicFilters();renderHist();
+      toast('已归到「'+t.name+'」');
+    }else{
+      newChat(id);renderChat();updateToolHint();
+      const mask=$('#histMask');if(mask)mask.classList.add('hidden');
+      toast('已开启新话题 · '+t.icon+' '+t.name);
+    }
+  });
+  $('#topicPick').classList.remove('hidden');
+}
 function renderHist(keyword){
   const list=$('#histList'); if(!list)return;
   const q=(keyword===undefined?($('#histSearch')&&$('#histSearch').value||''):keyword||'').trim().toLowerCase();
   const all=(S.chats||[]).slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
   const hit=m=>!!q&&((m.content||'').toLowerCase().includes(q));
-  const shown=q?all.filter(c=>(c.title||'').toLowerCase().includes(q)||(c.messages||[]).some(hit)):all;
+  const inTopic=c=>HIST_TOPIC==='all'||chatTopic(c)===HIST_TOPIC;
+  const shown=all.filter(c=>inTopic(c)&&(!q||(c.title||'').toLowerCase().includes(q)||(c.messages||[]).some(hit)));
   const cnt=$('#histCount'); if(cnt)cnt.textContent=all.length;
   if(!shown.length){
-    list.innerHTML=`<div class="hist-empty">${q?'没有找到相关对话。<br>换个关键词试试，或点「＋ 新对话」。':'还没有历史对话。<br>点「＋ 新对话」开始记录吧。'}</div>`;
+    list.innerHTML=`<div class="hist-empty">${q?'没有找到相关话题。<br>换个关键词，或点「全部」标签。':(HIST_TOPIC!=='all'?'这个话题下还没有对话。':'还没有话题。<br>点「＋ 新话题」开始吧。')}</div>`;
     return;
   }
   list.innerHTML=shown.map(c=>{
-    const msgs=c.messages||[];
+    const msgs=c.messages||[],t=topicInfo(chatTopic(c));
     const matchMsg=q?msgs.find(hit):null;
     const lastUser=[...msgs].reverse().find(m=>m.role==='user');
     const src=matchMsg||lastUser;
-    let snip=((src&&src.content)||'（空对话）').replace(/\s+/g,' ').slice(0,64);
+    let snip=((src&&src.content)||'（空话题）').replace(/\s+/g,' ').slice(0,64);
     if(q){const i=snip.toLowerCase().indexOf(q);if(i>=0)snip=snip.slice(Math.max(0,i-14),i+q.length+34);}
     return `<div class="hist-item ${c.id===S.activeChatId?'active':''}" data-id="${c.id}">
-      <div class="hist-title">${esc(c.title||'新对话')}</div>
+      <div class="hist-title"><span class="topic-tag" style="background:${t.color}">${t.icon} ${esc(t.name)}</span>${esc(chatTitle(c))}</div>
       <div class="hist-sub">${esc(snip)}</div>
       <div class="hist-meta"><span>${fmtHistTime(c.updated)}</span><span>${msgs.length} 条消息</span></div>
-      <div class="hist-ops"><button class="hist-op" data-op="rename" title="重命名">✎</button><button class="hist-op" data-op="del" title="删除">×</button></div>
+      <div class="hist-ops"><button class="hist-op" data-op="tag" title="改话题标签">🏷</button><button class="hist-op" data-op="rename" title="重命名">✎</button><button class="hist-op" data-op="del" title="删除">×</button></div>
     </div>`;
   }).join('');
 }
@@ -2322,6 +2515,11 @@ function pickProvider(atts){
       pid=hasKey('deepseek')?'deepseek':(hasKey('qwen')?'qwen':(hasKey('openai')?'openai':(hasKey('moonshot')?'moonshot':(hasKey('custom')?'custom':null))));
       reason='纯文字任务，自动选用文字模型';
     }
+  }
+  // 手动指定的服务商没配 Key 时自动回退，避免"选了路由却完全用不了"
+  if(!pid&&route!=='auto'){
+    const fb=['deepseek','qwen','openai','moonshot','custom'].find(hasKey);
+    if(fb){pid=fb;reason=`「${(PROVIDERS[route]||{}).name||route}」未配置 Key，已自动回退到 ${(PROVIDERS[fb]||{}).name||fb}`;}
   }
   if(!pid) return null;
   const cfg=keys[pid];
@@ -2664,9 +2862,10 @@ async function sendChat(text){
       const lr=localReplyEx(localText);
       reply=lr.text; replyOpts=lr.opts;
     }
-    // 有图但没配视觉 Key：明确告知图片未被读取，避免用户误以为已识别
+    // 有图但没配视觉 Key：直白说明原因 + 给一键跳转按钮
     if(hasImg){
-      reply='📷 收到你的图片/视频。当前还没配置「看图」模型，所以我只回答了文字部分，**图片内容暂时读不到**。\n\n想让我真正看懂图片（解题、看图表、读文档），点右上角「设置」→ 在「通义千问（百炼）」填入 API Key（新用户有 100 万免费 Token）并保存。之后**直接发图就行，系统会自动识别，不用切换模式**。\n\n——————\n\n'+reply;
+      reply='📷 图片/视频收到了，但**我现在看不了里面的内容**。\n\n原因：你还没填「通义千问（百炼）」的 API Key（设置里两个徽标都显示「未配置」）。看图必须调用多模态大模型，而调用模型必须有你自己的密钥——这一步系统没法替你做，切换运行模式也没用。\n\n点下面的「去填看图 Key」，我直接带你过去；填完保存、重新发一次图就行，**模式和路由都不用改**。\n\n——————\n\n'+reply;
+      replyOpts=[{label:'🔑 去填看图 Key',action:'openVisionKey'}].concat((replyOpts||[]).slice(0,2));
     }
   }
   if(typing)typing.remove();
@@ -2839,17 +3038,22 @@ function bindPage(page){
     const cfgCard=$('#aiCfgCard');
     $('#aiCfgBtn').onclick=()=>cfgCard.classList.toggle('hidden');
     $('#cfgCancel').onclick=()=>cfgCard.classList.add('hidden');
-    $('#aiClearBtn').onclick=()=>{
-      if(confirm('开启一段新对话？\n\n旧对话不会删除，可在「历史」里随时找回。')){
-        newChat();renderChat();updateToolHint();toast('已开启新对话 · 历史已保留');
+    // 话题：选择式开新话题 / 改标签 / 按标签筛选 / 搜索 / 切换
+    const mask=$('#histMask'),pick=$('#topicPick');
+    const openNewTopic=()=>renderTopicPick('new');
+    $('#aiClearBtn').onclick=openNewTopic;
+    $('#tnTag').onclick=()=>renderTopicPick('tag');
+    pick.onclick=e=>{if(e.target===pick)pick.classList.add('hidden');};
+    $('#tpSkip').onclick=()=>{
+      pick.classList.add('hidden');
+      if(TOPIC_PICK_MODE==='new'){
+        newChat('');renderChat();updateToolHint();mask.classList.add('hidden');toast('已开启新话题');
       }
     };
-    // 历史对话抽屉：切换 / 搜索 / 重命名 / 删除
-    const mask=$('#histMask');
-    $('#aiHistBtn').onclick=()=>{renderHist();mask.classList.remove('hidden');};
+    $('#aiHistBtn').onclick=()=>{renderTopicFilters();renderHist();mask.classList.remove('hidden');};
     $('#histClose').onclick=()=>mask.classList.add('hidden');
     mask.onclick=e=>{if(e.target===mask)mask.classList.add('hidden');};
-    $('#histNew').onclick=()=>{newChat();mask.classList.add('hidden');renderChat();updateToolHint();toast('已开启新对话');};
+    $('#histNew').onclick=openNewTopic;
     $('#histSearch').oninput=e=>renderHist(e.target.value);
     $('#histList').onclick=e=>{
       const item=e.target.closest('.hist-item'); if(!item)return;
@@ -2858,19 +3062,23 @@ function bindPage(page){
       if(op){
         e.stopPropagation();
         const c=(S.chats||[]).find(x=>x.id===id);
-        if(op.dataset.op==='rename'){
+        if(op.dataset.op==='tag'){
+          switchChat(id);renderChat();renderTopicPick('tag');
+        }else if(op.dataset.op==='rename'){
           const t=prompt('给这段对话起个名字：',c?c.title:'');
-          if(t&&t.trim()){c.title=t.trim().slice(0,30);touchChat();save();renderHist();toast('已重命名');}
+          if(t&&t.trim()&&c){c.title=t.trim().slice(0,30);touchChat();save();renderHist();renderTopicNow();toast('已重命名');}
         }else if(op.dataset.op==='del'){
           if(confirm('删除这段对话？删除后无法恢复。')){
             S.chats=(S.chats||[]).filter(x=>x.id!==id);
             if(S.activeChatId===id)S.activeChatId=S.chats.length?S.chats[0].id:'';
-            save();renderHist();renderChat();toast('已删除该对话');
+            save();renderTopicFilters();renderHist();renderChat();toast('已删除该话题');
           }
         }
         return;
       }
       switchChat(id);mask.classList.add('hidden');renderChat();updateToolHint();
+      const x=(S.chats||[]).find(y=>y.id===id);
+      toast('已切换到「'+chatTitle(x)+'」');
     };
     $('#cfgMode').onchange=e=>{ // 切换模式即时生效并保存（无需再点保存）
       const mode=e.target.value;
@@ -2895,14 +3103,33 @@ function bindPage(page){
         // 兼容旧字段：保留主 Key 指向路由首选，避免其它旧逻辑读空
         provider:route!=='auto'?route:'deepseek',
         apiKey:k[route!=='auto'?route:'deepseek'].apiKey};
-      save(); cfgCard.classList.add('hidden');
+      save();
+      // 保存后立即刷新徽标，避免"明明填了却仍显示未配置"造成误判
+      const badgePids=['deepseek','qwen','openai','moonshot','custom'];
+      const badges=document.querySelectorAll('#aiCfgCard .key-badge');
+      badgePids.forEach((pid,i)=>{
+        const b=badges[i];if(!b)return;
+        const on=!!(k[pid]&&k[pid].apiKey&&k[pid].apiKey.trim());
+        b.textContent=on?'已配置':'未配置';b.classList.toggle('on',on);
+      });
+      cfgCard.classList.add('hidden');
       const m=document.querySelector('.ai-mode');
       m.classList.toggle('api',S.aiConfig.mode==='api');
       m.lastChild.textContent=S.aiConfig.mode==='api'?'大模型模式':'专属智能模式';
       const rt=route==='auto'?'智能自动':(PROVIDERS[route]?PROVIDERS[route].name:route);
-      document.querySelector('.ai-foot').textContent=S.aiConfig.mode==='api'?`大模型模式 · 路由「${rt}」：文字与图片会自动分配到对应服务商（需联网）。`:'专属智能模式：完全离线，基于你的数据与内置知识回答。';
+      const visOn=!!((k.qwen&&k.qwen.apiKey&&k.qwen.apiKey.trim())||(k.openai&&k.openai.apiKey&&k.openai.apiKey.trim())||(k.moonshot&&k.moonshot.apiKey&&k.moonshot.apiKey.trim()));
+      const foot=document.querySelector('.ai-foot');
+      if(foot){
+        foot.textContent=S.aiConfig.mode==='api'?`大模型模式 · 路由「${rt}」：文字与图片会自动分配到对应服务商（需联网）。${visOn?'':' ⚠️ 未填看图 Key，图片/视频暂时读不到。'}`:'专属智能模式：完全离线，基于你的数据与内置知识回答。';
+        foot.classList.toggle('warn-txt',!visOn&&S.aiConfig.mode==='api');
+      }
+      const st=$('#cfgVisionStatus');
+      if(st){
+        st.className='cfg-status '+(visOn?'ok':'warn');
+        st.innerHTML=visOn?'✅ <b>看图能力已开启</b> —— 直接发图片/视频就会自动识别，不用切换模式。':'⚠️ <b>看图能力未开启</b> —— 你还没填「通义千问（百炼）」的 API Key，所以上传图片/视频时我只能回答文字部分。在下面「视觉模型」一栏填入 Key，再点「保存设置」即可。';
+      }
       const cnt=Object.values(k).filter(x=>x.apiKey&&x.apiKey.trim()).length;
-      toast(S.aiConfig.mode==='api'?`已保存 · ${cnt} 个服务商已配置 · 路由「${rt}」`:'已切换为专属智能模式（Key 已保存）');
+      toast(S.aiConfig.mode==='api'?`已保存 · ${cnt} 个服务商已配置 · ${visOn?'看图已开启 ✅':'看图未开启（需百炼 Key）'}`:'已切换为专属智能模式（Key 已保存）');
     };
   }
   // 定制四年规划 tab
