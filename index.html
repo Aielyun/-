@@ -2853,7 +2853,18 @@ async function sendChat(text){
         '🔑 大模型模式已开启，但还没检测到可用的 API Key。\n\n请点右上角「设置」，在 DeepSeek 或通义千问（百炼）的 Key 栏粘贴密钥并保存。';
     }else{
       try{ const r=await callModel(finalText,atts,picked); reply=r.content; replyOpts=r.opts||null; via=' · '+r.via.name+(r.via.model?'（'+r.via.model+'）':''); }
-      catch(e){ reply='调用大模型失败：'+e.message+'\n\n可能原因：API Key 不正确、余额不足、网络问题或跨域限制。你可以继续用「专属智能模式」，或到设置检查 Key。'; }
+      catch(e){
+        const msg=String(e&&e.message||e);
+        if(/model_not_found|model not found|model not exist/i.test(msg)){
+          reply='🔧 调用失败：**服务商不认识这个模型名**（model_not_found）。\n\n这不是 Key 错误，也不是余额问题。点右上角「设置」→ 找到正在使用的服务商 → 核对「模型名」是否一字不差：\n· 百炼看图：qwen-vl-max\n· DeepSeek 文字：deepseek-chat\n· OpenAI 看图：gpt-4o\n\n如果模型名已经正确，去服务商控制台确认该模型已开通，且 Key 的地域与接口地址一致（国际站 Key 不能配中国站地址）。';
+        }else if(/invalid.*key|unauthorized|\b401\b|api[-_ ]?key/i.test(msg)){
+          reply='🔑 调用失败：**API Key 无效**。\n\n点右上角「设置」重新粘贴对应服务商的 Key，注意不要粘到别的服务商栏里；保存后再试。';
+        }else if(/insufficient|quota|balance|\b402\b/i.test(msg)){
+          reply='💳 调用失败：**余额或免费额度不足**。请到服务商控制台查看额度或充值，也可以切到「专属智能模式」继续免费使用。';
+        }else{
+          reply='🌐 调用失败：'+msg+'\n\n可能是网络问题或跨域限制。请检查网络后重试，或切到「专属智能模式」。';
+        }
+      }
     }
   }else{
     await new Promise(r=>setTimeout(r,450));
