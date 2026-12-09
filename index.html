@@ -640,7 +640,7 @@ const DEFAULT = {
   chats:[],         // 历史会话：[{id,title,created,updated,messages:[]}]
   activeChatId:'',  // 当前正在使用的会话 ID
   toolMode:'',      // 当前工具模式：ppt/data/math/video，空为普通对话
-  aiConfig:{mode:'local',provider:'deepseek',apiKey:'',baseUrl:'',model:'',route:'auto',keys:{deepseek:{apiKey:'',model:'deepseek-chat'},qwen:{apiKey:'',model:'qwen-vl-max'},openai:{apiKey:'',model:'gpt-4o'},moonshot:{apiKey:'',model:'moonshot-v1-8k'},custom:{apiKey:'',model:'',baseUrl:''}}},
+  aiConfig:{mode:'local',provider:'deepseek',apiKey:'',baseUrl:'',model:'',route:'auto',keys:{deepseek:{apiKey:'',model:'deepseek-chat'},qwen:{apiKey:'',model:'qwen4-max'},openai:{apiKey:'',model:'gpt-4o'},moonshot:{apiKey:'',model:'moonshot-v1-8k'},custom:{apiKey:'',model:'',baseUrl:''}}},
   milestones:[],   // 成长历程档案：{id,date,term,type,title,desc,result,skills:[],imgs:[dataURL],link,created}
   portfolio:{name:'',target:'',intro:''},
   github:{owner:'',repo:'',branch:'main',path:'growth-data.json',token:'',autoPush:false,lastSync:''},
@@ -667,6 +667,8 @@ function normalizeAIConfig(c){
   const out={...def,...c};
   out.keys={...def.keys};
   Object.keys(def.keys).forEach(pid=>{ out.keys[pid]={...def.keys[pid],...(c.keys&&c.keys[pid]||{})}; });
+  // 百炼旧视觉模型已于 2026-10-10 下线：保留 Key，只迁移模型名，用户无需重新配置
+  if(/^qwen-vl-(max|plus)(?:-.*)?$/i.test(out.keys.qwen.model||'')) out.keys.qwen.model='qwen4-max';
   // 旧版：单 apiKey 在顶层。迁移到旧 provider 对应槽位（不覆盖已填的新槽位）
   if(c.apiKey && c.apiKey.trim()){
     const pid=c.provider&&out.keys[c.provider]?c.provider:'deepseek';
@@ -1396,10 +1398,10 @@ PAGES.ai = ()=>{
     </div>
 
     <div class="key-section vision">
-      <div class="key-sec-head"><span class="ks-icon vision">👁️</span><div><b>视觉模型 · 通义千问（阿里云百炼）</b><small>看图解题、读图表、视频总结——需视觉模型 qwen-vl-max</small></div><span class="key-badge ${keyStatus('qwen')==='已配置'?'on':''}">${keyStatus('qwen')}</span></div>
+      <div class="key-sec-head"><span class="ks-icon vision">👁️</span><div><b>视觉模型 · 通义千问（阿里云百炼）</b><small>看图解题、读图表、视频总结——默认使用当前可用模型 qwen4-max</small></div><span class="key-badge ${keyStatus('qwen')==='已配置'?'on':''}">${keyStatus('qwen')}</span></div>
       <div class="cfg-grid">
         <div class="cfg-full"><label>API Key</label><input id="keyQwen" type="password" placeholder="sk-...（阿里云百炼创建）" value="${esc(keys.qwen.apiKey||'')}"></div>
-        <div class="cfg-full"><label>模型名（可留空用默认 qwen-vl-max）</label><input id="modelQwen" placeholder="qwen-vl-max" value="${esc(keys.qwen.model||'')}"></div>
+        <div class="cfg-full"><label>模型名（可留空用默认 qwen4-max）</label><input id="modelQwen" placeholder="qwen4-max" value="${esc(keys.qwen.model||'')}"></div>
       </div>
     </div>
 
@@ -1434,7 +1436,7 @@ PAGES.ai = ()=>{
       <button class="btn ghost" id="cfgCancel">取消</button>
     </div>
     <div class="note-box" style="margin-top:14px">
-      <b>推荐组合（都免费）：</b>① DeepSeek Key → 平台 <code>platform.deepseek.com</code>；② 阿里云百炼 Key → <code>bailian.console.aliyun.com</code>，模型名 <code>qwen-vl-max</code>（新用户每模型 100 万 Token / 90 天）。两个都填 + 路由选「智能自动」，系统自动分工。<br>
+      <b>推荐组合：</b>① DeepSeek Key → 平台 <code>platform.deepseek.com</code>；② 阿里云百炼 Key → <code>bailian.console.aliyun.com</code>，模型名 <code>qwen4-max</code>。旧模型 <code>qwen-vl-max</code> 已于 2026-10-10 下线，系统会自动把旧配置迁移到新模型，Key 不用重填。两个都填 + 路由选「智能自动」，系统自动分工；具体额度与价格以控制台为准。<br>
       <b>原理：</b>你提问时，助理会把你的画像（专业、目标、进度、偏好）作为系统设定一起注入，成为真正「懂你」的专属大模型。自动路由下，带图片/视频自动用视觉模型，纯文字用文字模型。<br>
       <b>隐私提示：</b>大模型模式下，提问内容与附件会联网发送到对应服务商；所有 Key 仅存于本设备，不经过任何第三方服务器。切勿在公用电脑上填写。
     </div>
@@ -2487,7 +2489,7 @@ function updateToolHint(){
 
 const PROVIDERS={
   deepseek:{url:'https://api.deepseek.com/v1/chat/completions',model:'deepseek-chat',name:'DeepSeek'},
-  qwen:{url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-vl-max',vision:true,name:'通义千问（百炼）'},
+  qwen:{url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen4-max',vision:true,name:'通义千问（百炼）'},
   moonshot:{url:'https://api.moonshot.cn/v1/chat/completions',model:'moonshot-v1-8k',name:'Kimi'},
   openai:{url:'https://api.openai.com/v1/chat/completions',model:'gpt-4o',vision:true,name:'OpenAI'},
   custom:{url:'',model:'',name:'自定义'}
@@ -2594,7 +2596,7 @@ function renderVidPreview(){
     renderVidPreview();
   });
 }
-const VISION_RE=/qwen-vl|gpt-4o|gpt-4\.1|vision|vl-max|vl-plus|gemini/i;
+const VISION_RE=/qwen-vl|qwen4-max|qwen3\.\d+-max|gpt-4o|gpt-4\.1|vision|vl-max|vl-plus|gemini/i;
 function isVisionModel(atts){
   return activeVision(atts);
 }
@@ -2810,8 +2812,8 @@ async function callModel(text,atts,picked){
 const TOOL_PROMPTS={
   ppt:{placeholder:'告诉我 PPT 的主题和用途（如：RCEP 对机电产品出口的影响，课程展示用 10 页）',prefix:'请为一个课程/商务汇报生成一份 PPT 大纲。要求：给出清晰的页码结构（每页标题 + 3-5 个要点），逻辑层层递进，结尾有总结。用"## 第N页：标题"分节，每节下面用"- 要点"列出。',hint:'📊 做 PPT：输入主题后，AI 会生成逐页大纲。生成后可交给 WorkBuddy 做成真正的 .pptx 文件。'},
   data:{placeholder:'上传 CSV/Excel 后，输入你想分析的问题（如：分析各地区销售额差异）',prefix:'我上传了一份数据文件。请做专业的数据分析：先说明数据概况（行数、字段、类型），再给出关键统计发现（均值、极值、趋势、异常），最后给出 3 条可执行结论。用结构化要点呈现。',hint:'📈 数据分析：点输入框左侧 📎 上传 CSV/Excel/TXT 文件，再说明想分析什么。'},
-  math:{placeholder:'拍下题目上传，并说明需求（如：讲解这道题 / 只要答案）',prefix:'请逐步讲解这道题：先审题、列出已知条件，再一步步推导，最后给出答案并说明关键考点。讲解要清晰，让大一学生能听懂。',hint:'🧮 解题：点 📎 上传题目照片。需要在设置里选「通义千问」并填模型名 qwen-vl-max（或 OpenAI 的 gpt-4o）才能看图。'},
-  video:{placeholder:'上传网课/讲座视频后，输入需求（如：总结这节课的核心知识点）',prefix:'这是一段网课/讲座视频的关键帧。请提炼出核心内容与知识点，按逻辑结构整理成学习笔记（要点 + 关键概念 + 一句话总结）。',hint:'🎬 视频总结：点 📎 上传视频，系统会抽取关键帧交给 AI 总结。需视觉模型（qwen-vl-max / gpt-4o）。'}
+  math:{placeholder:'拍下题目上传，并说明需求（如：讲解这道题 / 只要答案）',prefix:'请逐步讲解这道题：先审题、列出已知条件，再一步步推导，最后给出答案并说明关键考点。讲解要清晰，让大一学生能听懂。',hint:'🧮 解题：点 📎 上传题目照片。需要在设置里配置「通义千问」Key（默认模型 qwen4-max，或 OpenAI 的 gpt-4o）才能看图。'},
+  video:{placeholder:'上传网课/讲座视频后，输入需求（如：总结这节课的核心知识点）',prefix:'这是一段网课/讲座视频的关键帧。请提炼出核心内容与知识点，按逻辑结构整理成学习笔记（要点 + 关键概念 + 一句话总结）。',hint:'🎬 视频总结：点 📎 上传视频，系统会抽取关键帧交给 AI 总结。需视觉模型（qwen4-max / gpt-4o）。'}
 };
 async function sendChat(text){
   text=(text||'').trim();
@@ -2849,14 +2851,14 @@ async function sendChat(text){
   const useApi=(cfg.mode==='api'&&anyKey)||autoVision;
   if(useApi){
     if(!picked){
-      reply=hasImg?'📷 检测到你上传了图片/视频，但还没配置能看图的模型。\n\n点右上角「设置」，在「通义千问（百炼）」一栏填入 API Key（模型名保持 qwen-vl-max，新用户有 100 万免费 Token）。\n\n保存后**直接再发一次**，系统会自动识别图片——不用切换任何模式。':
+      reply=hasImg?'📷 检测到你上传了图片/视频，但还没配置能看图的模型。\n\n点右上角「设置」，在「通义千问（百炼）」一栏填入 API Key（模型名保持默认 qwen4-max；qwen-vl-max 已下线）。\n\n保存后**直接再发一次**，系统会自动识别图片——不用切换任何模式。':
         '🔑 大模型模式已开启，但还没检测到可用的 API Key。\n\n请点右上角「设置」，在 DeepSeek 或通义千问（百炼）的 Key 栏粘贴密钥并保存。';
     }else{
       try{ const r=await callModel(finalText,atts,picked); reply=r.content; replyOpts=r.opts||null; via=' · '+r.via.name+(r.via.model?'（'+r.via.model+'）':''); }
       catch(e){
         const msg=String(e&&e.message||e);
         if(/model_not_found|model not found|model not exist/i.test(msg)){
-          reply='🔧 调用失败：**服务商不认识这个模型名**（model_not_found）。\n\n这不是 Key 错误，也不是余额问题。点右上角「设置」→ 找到正在使用的服务商 → 核对「模型名」是否一字不差：\n· 百炼看图：qwen-vl-max\n· DeepSeek 文字：deepseek-chat\n· OpenAI 看图：gpt-4o\n\n如果模型名已经正确，去服务商控制台确认该模型已开通，且 Key 的地域与接口地址一致（国际站 Key 不能配中国站地址）。';
+          reply='🔧 调用失败：**服务商不认识这个模型名**（model_not_found）。\n\n这不是 Key 错误，也不是余额问题。点右上角「设置」→ 找到正在使用的服务商 → 核对「模型名」是否一字不差：\n· 百炼看图：qwen4-max（旧名 qwen-vl-max 已下线）\n· DeepSeek 文字：deepseek-chat\n· OpenAI 看图：gpt-4o\n\n如果模型名已经正确，去服务商控制台确认该模型已开通，且 Key 的地域与接口地址一致（国际站 Key 不能配中国站地址）。';
         }else if(/invalid.*key|unauthorized|\b401\b|api[-_ ]?key/i.test(msg)){
           reply='🔑 调用失败：**API Key 无效**。\n\n点右上角「设置」重新粘贴对应服务商的 Key，注意不要粘到别的服务商栏里；保存后再试。';
         }else if(/insufficient|quota|balance|\b402\b/i.test(msg)){
@@ -2894,8 +2896,8 @@ function localToolReply(tool,text,tables){
     return '请点输入框左侧 📎 上传 CSV/Excel 文件，我会读取并分析。想要深度统计与结论，请在设置里开启大模型模式。';
   }
   if(tool==='ppt') return '📊 PPT 大纲需要大模型来生成。请点右上角「设置」开启大模型模式（deepseek-chat 即可），然后再发一次主题，我会生成逐页大纲。';
-  if(tool==='math') return '🧮 看题讲解需要视觉大模型。请在设置里给「通义千问（百炼）」填入 Key（模型名 qwen-vl-max），再上传题目照片。';
-  if(tool==='video') return '🎬 视频总结需要视觉大模型。请在设置里给「通义千问（百炼）」填入 Key（模型名 qwen-vl-max），再上传视频。';
+  if(tool==='math') return '🧮 看题讲解需要视觉大模型。请在设置里给「通义千问（百炼）」填入 Key（默认模型 qwen4-max），再上传题目照片。';
+  if(tool==='video') return '🎬 视频总结需要视觉大模型。请在设置里给「通义千问（百炼）」填入 Key（默认模型 qwen4-max），再上传视频。';
   return localReply(text);
 }
 
@@ -3105,7 +3107,7 @@ function bindPage(page){
       const val=id=>$(id)?$(id).value.trim():'';
       const k=S.aiConfig.keys||structuredClone(DEFAULT.aiConfig.keys);
       k.deepseek={apiKey:val('#keyDeepseek'),model:val('#modelDeepseek')||'deepseek-chat'};
-      k.qwen={apiKey:val('#keyQwen'),model:val('#modelQwen')||'qwen-vl-max'};
+      k.qwen={apiKey:val('#keyQwen'),model:val('#modelQwen')||'qwen4-max'};
       k.openai={apiKey:val('#keyOpenai'),model:val('#modelOpenai')||'gpt-4o'};
       k.moonshot={apiKey:val('#keyMoonshot'),model:val('#modelMoonshot')||'moonshot-v1-8k'};
       k.custom={apiKey:val('#keyCustom'),model:val('#modelCustom'),baseUrl:val('#baseCustom')};
