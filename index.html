@@ -263,17 +263,27 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .ai-mode{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:100px;padding:6px 12px}
 .ai-mode .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .ai-mode.api .dot{background:var(--accent)}
-.ai-msgs{flex:1;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
-.msg{display:flex;gap:10px;max-width:86%;animation:msgIn .25s ease}
+.ai-msgs{flex:1;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:95%;animation:msgIn .25s ease}
 @keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .msg.me{align-self:flex-end;flex-direction:row-reverse}
 .avatar{width:32px;height:32px;border-radius:9px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--brand);color:#fff}
 .avatar.me{background:var(--accent)}
 .avatar svg{width:17px;height:17px}
-.bubble{padding:11px 14px;border-radius:13px;font-size:13.5px;line-height:1.65;background:var(--surface-2);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
-.msg.me .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
-.bubble b{color:var(--brand-2)}
-.msg.me .bubble b{color:#f0d9a4}
+.bubble{padding:12px 16px;border-radius:13px;font-size:14px;line-height:1.7;background:var(--surface-2);border:1px solid var(--line);word-break:break-word}
+.msg .bubble{min-width:0}
+.msg:not(.me) .bubble{flex:1}
+.msg.me .bubble{max-width:100%;background:var(--brand);color:#fff;border-color:var(--brand);white-space:pre-wrap}
+.bubble b,.bubble strong{color:var(--brand-2)}
+.msg.me .bubble b,.msg.me .bubble strong{color:#f0d9a4}
+.bubble h2,.bubble h3,.bubble h4{margin:10px 0 5px;font-size:14.5px;line-height:1.4;color:var(--brand-2)}
+.bubble h2:first-child,.bubble h3:first-child,.bubble h4:first-child{margin-top:0}
+.bubble hr{border:0;border-top:1px dashed var(--line);margin:10px 0}
+.bubble ul{margin:5px 0;padding-left:20px}
+.bubble li{margin:3px 0}
+.bubble .md-br{display:block;height:5px}
+.bubble .md-line{display:block}
+.bubble code{background:rgba(127,127,127,.14);border-radius:4px;padding:1px 4px;font-size:12px}
 .typing{display:inline-flex;gap:4px;align-items:center;height:18px}
 .typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:blink 1.2s infinite}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
@@ -281,11 +291,28 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .ai-quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .qchip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:100px;padding:7px 13px;font-size:12px;transition:.15s}
 .qchip:hover{border-color:var(--brand-2);color:var(--brand-2);background:#fff}
-/* AI 选择式提问：回答下方的可点击选项 */
-.msg-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+/* AI 选择式提问：回答下方不再堆按钮，只保留可重新打开的入口 */
+.msg-choices{display:none}
 .msg-choice{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--brand-2);background:var(--brand-soft);color:var(--brand);border-radius:100px;padding:7px 12px;font-size:11.5px;cursor:pointer;transition:.15s;max-width:100%;text-align:left}
 .msg-choice:hover{background:var(--brand);color:#fff;transform:translateY(-1px)}
 .msg-choice::before{content:'›';font-weight:700;font-size:14px;line-height:1}
+/* WorkBuddy 式提问弹窗 */
+.choice-mask{position:fixed;inset:0;background:rgba(12,22,20,.5);z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .16s ease}
+.choice-mask.hidden{display:none}
+.choice-card{width:min(520px,100%);max-height:82vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28);padding:20px;animation:choiceIn .22s ease}
+@keyframes choiceIn{from{transform:translateY(16px) scale(.98);opacity:.4}to{transform:translateY(0) scale(1);opacity:1}}
+.choice-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.choice-badge{width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}
+.choice-title{flex:1;font-size:16px;font-weight:800;line-height:1.5;color:var(--ink)}
+.choice-sub{font-size:12px;color:var(--ink-3);margin:0 0 14px 46px}
+.choice-list{display:grid;gap:9px}
+.choice-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:13px 14px;font-size:14px;font-weight:650;text-align:left;cursor:pointer;transition:.15s}
+.choice-item:hover{border-color:var(--brand-2);background:var(--brand-soft);transform:translateY(-1px)}
+.choice-item span:last-child{color:var(--brand-2);font-size:16px}
+.choice-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;padding-top:12px;border-top:1px dashed var(--line)}
+.choice-later{border:0;background:transparent;color:var(--ink-3);font-size:12px;cursor:pointer;padding:7px 10px}
+.choice-later:hover{color:var(--brand-2)}
+@media(max-width:720px){.choice-mask{align-items:flex-end;padding:0}.choice-card{width:100%;max-height:78vh;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.choice-title{font-size:15px}}
 .guide-hint{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);margin:12px 0 0}
 .guide-hint b{color:var(--brand-2);cursor:pointer}
 .guide-hint b:hover{text-decoration:underline}
@@ -342,7 +369,7 @@ td:first-child{font-weight:600;color:var(--brand-2)}
 .key-more summary::before{content:'▸ ';color:var(--brand-2)}
 .key-more[open] summary::before{content:'▾ '}
 .key-more .key-section{border:none;background:transparent;padding:6px 0 14px;border-top:1px solid var(--line)}
-@media(max-width:720px){.ai-wrap{height:auto;min-height:0}.ai-msgs{height:58vh}.cfg-grid{grid-template-columns:1fr}.msg{max-width:92%}.key-sec-head{flex-wrap:wrap}.key-badge{margin-left:47px}}
+@media(max-width:720px){.ai-wrap{height:auto;min-height:0}.ai-msgs{height:58vh;padding:12px 8px 8px}.cfg-grid{grid-template-columns:1fr}.msg{max-width:98%;gap:6px}.avatar{width:27px;height:27px;border-radius:8px}.bubble{padding:10px 12px;font-size:13.5px;line-height:1.65}.key-sec-head{flex-wrap:wrap}.key-badge{margin-left:47px}}
 /* AI 历史对话抽屉 */
 .hist-mask{position:fixed;inset:0;background:rgba(15,25,22,.45);z-index:90;display:flex;justify-content:flex-start}
 .hist-mask.hidden{display:none}
@@ -2208,13 +2235,16 @@ function myProfile(){
 - 时间偏好：每天额外投入不固定；冲突时尽量平衡；寒暑假愿意实习。
 - 实时数据：四年规划完成 ${fy.done}/${fy.total}（${fy.pct}%），90天计划 ${p90.done}/${p90.total}，表达打卡 ${S.checkins.length} 天（连续 ${streak()} 天），资产 ${assetTotal} 项，复盘 ${S.reviews.length} 篇。
 请以高级助理身份回答，语气专业、温暖、具体、可执行；多用结构化要点；不说空话；涉及机会时帮用户判断是否值得投入。用简体中文。
-重要交互规则：用户是在手机上操作，不喜欢打字。每当你回答完、需要用户继续提供信息或选择下一步时，请在回复最后另起一段，严格按下面格式给出 2-4 个可点击选项（系统会把它们变成按钮）：
+重要交互规则：用户是在手机上操作，不喜欢打字。每当你回答完、需要用户继续提供信息或选择下一步时，请在回复最后另起一段，严格按下面格式给出 2-4 个可点击选项（系统会把它们变成弹窗选项）：
+<<<问题
+一句话说明要用户确认什么
+>>>
 <<<选项
 选项A文字
 选项B文字
 选项C文字
 >>>
-选项文字要简短具体（10字以内），代表用户可能的下一步。若回答已完结、无需用户再操作，则不要输出选项块。`;
+问题要一句话、直接、具体；选项文字要简短具体（10字以内）。若回答已完结、无需用户再操作，则不要输出这两块。`;
 }
 
 // ===== 选择式引导流程控制 =====
@@ -2240,9 +2270,10 @@ function handleGuideAction(action){
 function pushGuideStep(){
   if(!GUIDE_STATE)return;
   const flow=GUIDE_FLOW[GUIDE_STATE.key],st=flow.steps[GUIDE_STATE.idx];
-  chatMsgs().push({role:'assistant',content:'好的，我们一步步来（'+flow.title+'）\n\n'+(GUIDE_STATE.idx+1)+'/'+flow.steps.length+' · '+st.q,opts:st.opts.map(o=>({label:o.label,send:o.v,guideNext:true}))});
+  chatMsgs().push({role:'assistant',content:'好的，我们一步步来（'+flow.title+'）\n\n'+(GUIDE_STATE.idx+1)+'/'+flow.steps.length+' · '+st.q,question:st.q,opts:st.opts.map(o=>({label:o.label,send:o.v,guideNext:true}))});
   touchChat();save();renderChat();
   const box=$('#aiMsgs');if(box)box.scrollTop=box.scrollHeight;
+  maybeOpenChoiceModal();
 }
 // 选项点击后：如果是引导流程的下一步，记录答案并推进，不直接当普通问题发送
 function handleGuideAnswer(val){
@@ -2321,6 +2352,79 @@ function localReplyEx(q){
   return{text,opts};
 }
 
+/* ===== 轻量 Markdown 排版：让长回答有标题、加粗和列表层次 ===== */
+function mdText(s){
+  const lines=esc(s||'').split('\n');
+  const inline=x=>x.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const out=[];let inUl=false;
+  const closeUl=()=>{if(inUl){out.push('</ul>');inUl=false;}};
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line){closeUl();out.push('<span class="md-br"></span>');continue;}
+    if(/^---+$/.test(line)){closeUl();out.push('<hr>');continue;}
+    const h=line.match(/^(#{2,4})\s+(.*)$/);
+    if(h){closeUl();const lv=Math.min(4,h[1].length+1);out.push(`<h${lv}>${inline(h[2])}</h${lv}>`);continue;}
+    const li=line.match(/^[-*·]\s+(.*)$/);
+    if(li){if(!inUl){out.push('<ul>');inUl=true;}out.push(`<li>${inline(li[1])}</li>`);continue;}
+    closeUl();out.push(`<span class="md-line">${inline(line)}</span>`);
+  }
+  closeUl();return out.join('');
+}
+
+/* ===== WorkBuddy 式选择弹窗 ===== */
+let CHOICE_CTX=null,HELLO_CHOICE_SHOWN=false;
+function closeChoiceModal(){
+  const old=$('#choiceMask');if(old)old.remove();
+  CHOICE_CTX=null;
+  document.removeEventListener('keydown',choiceEsc);
+}
+function choiceEsc(e){if(e.key==='Escape')closeChoiceModal();}
+function activateChoice(o){
+  if(!o)return;
+  closeChoiceModal();
+  const val=typeof o==='string'?o:(o.send||o.label);
+  if(typeof o==='object'&&o.action){handleGuideAction(o.action);return;}
+  if(o&&o.guideNext&&handleGuideAnswer(val))return;
+  sendChat(val);
+}
+function showChoiceModal(opts,title,subtitle){
+  if(!opts||!opts.length)return;
+  closeChoiceModal();
+  const mask=document.createElement('div');mask.className='choice-mask';mask.id='choiceMask';
+  const list=opts.map((o,i)=>`<button type="button" class="choice-item" data-choice="${i}"><span>${esc(o.label||o)}</span><span>›</span></button>`).join('');
+  mask.innerHTML=`<div class="choice-card" role="dialog" aria-modal="true" aria-label="选择">
+    <div class="choice-head"><span class="choice-badge">✦</span><div class="choice-title">${esc(title||'请选择下一步')}</div></div>
+    ${subtitle?`<div class="choice-sub">${esc(subtitle)}</div>`:''}
+    <div class="choice-list">${list}</div>
+    <div class="choice-foot"><button class="choice-later" id="choiceLater">稍后再选 / 自己输入</button></div>
+  </div>`;
+  document.body.appendChild(mask);
+  CHOICE_CTX={opts,title,subtitle};
+  $$('.choice-item',mask).forEach(b=>b.onclick=()=>activateChoice(opts[+b.dataset.choice]));
+  $('#choiceLater').onclick=closeChoiceModal;
+  mask.onclick=e=>{if(e.target===mask)closeChoiceModal();};
+  document.addEventListener('keydown',choiceEsc);
+}
+function openChoiceForIndex(i){
+  const m=chatMsgs()[i];if(!m||!m.opts||!m.opts.length)return;
+  const title=m.question||'请选择下一步';
+  const sub=m.question?'点一个选项就行，不用打字。':'根据上面的回答，选一个你接下来想做的事。';
+  showChoiceModal(m.opts,title,sub);
+}
+function openLatestChoices(){
+  const msgs=chatMsgs();
+  for(let i=msgs.length-1;i>=0;i--){
+    if(msgs[i].role==='assistant'&&msgs[i].opts&&msgs[i].opts.length){openChoiceForIndex(i);return;}
+  }
+}
+function maybeOpenChoiceModal(){
+  const msgs=chatMsgs();
+  for(let i=msgs.length-1;i>=0;i--){
+    const m=msgs[i];
+    if(m.role==='assistant'&&m.opts&&m.opts.length){openChoiceForIndex(i);return;}
+  }
+}
+
 /* ===== 消息复制 / 旧问题一键重发（不用重新打字） ===== */
 function cleanQuestion(t){
   return (t||'').replace(/\n?（附\s*\d+\s*个文件）\s*$/,'').replace(/（附[^）]*）/g,'').trim();
@@ -2343,6 +2447,7 @@ function bindMsgOps(box){
     const i=+b.dataset.i,m=chatMsgs()[i];if(!m)return;
     const act=b.dataset.act,t=cleanQuestion(m.content);
     if(act==='copy'){copyMsgText(m.content||'');return;}
+    if(act==='options'){openChoiceForIndex(i);return;}
     if(!t){toast('这条消息没有可复用的文字');return;}
     if(act==='resend')sendChat(t);
     else if(act==='fill'){
@@ -2356,14 +2461,13 @@ function renderChat(){
   renderTopicNow();
   const msgs=chatMsgs();
   if(!msgs.length){
-    box.innerHTML=`<div class="msg"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg></div><div class="bubble">你好！我是你的专属 AI 助理 👋\n\n我知道你的情况：转专业的大一学生，勤奋内敛、有野心，正在攻四级，想拿奖学金又要实习，外贸和公务员双线走。\n\n不用打字——直接点下面的选项，我就会一步步问你需要的信息，帮你把事情做完。也可以上传图片/文件让我看。</div>${choicesHTML('aiHelloOpts')}</div>`;
-    bindChoiceOpts(box);
+    box.innerHTML=`<div class="msg"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg></div><div class="bubble">你好！我是你的专属 AI 助理 👋\n\n我知道你的情况：转专业的大一学生，勤奋内敛、有野心，正在攻四级，想拿奖学金又要实习，外贸和公务员双线走。\n\n不用打字——我会用弹窗一步步问你需要的信息，点一下就能回答。也可以上传图片/文件让我看。</div></div>`;
+    if(!HELLO_CHOICE_SHOWN){HELLO_CHOICE_SHOWN=true;setTimeout(()=>showChoiceModal(GUIDE_START,'你想先做哪件事？','点一个选项就行，不用打字。'),120);}
     return;
   }
   box.innerHTML=msgs.map((m,i)=>`<div class="msg ${m.role==='user'?'me':''}">
     <div class="avatar ${m.role==='user'?'me':''}">${m.role==='user'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="12" r="2"/></svg>`}</div>
-    <div class="bubble">${esc(m.content)}${m.via?`<div class="msg-via">⚡ ${esc(m.via)}</div>`:''}${(m.atts&&m.atts.length)?`<div class="att-list">${m.atts.map(a=>a.dataUrl?`<div class="att-thumb"><img src="${a.dataUrl}"></div>`:`<span class="att-file">📎 ${esc(a.name||a.kind)}</span>`).join('')}</div>`:''}${m.opts&&m.opts.length?choicesHTML('aiOpt-'+i,m.opts):''}<div class="msg-ops"><button class="msg-op" data-act="copy" data-i="${i}" title="复制这条内容">📋 复制</button>${m.role==='user'?`<button class="msg-op" data-act="resend" data-i="${i}" title="直接重新发送，不用重新打字">🔁 重发</button><button class="msg-op" data-act="fill" data-i="${i}" title="填回输入框，改几个字再发">✎ 改写</button>`:''}</div></div></div>`).join('');
-  bindChoiceOpts(box);
+    <div class="bubble">${m.role==='user'?esc(m.content):mdText(m.content)}${m.via?`<div class="msg-via">⚡ ${esc(m.via)}</div>`:''}${(m.atts&&m.atts.length)?`<div class="att-list">${m.atts.map(a=>a.dataUrl?`<div class="att-thumb"><img src="${a.dataUrl}"></div>`:`<span class="att-file">📎 ${esc(a.name||a.kind)}</span>`).join('')}</div>`:''}<div class="msg-ops"><button class="msg-op" data-act="copy" data-i="${i}" title="复制这条内容">📋 复制</button>${m.role==='user'?`<button class="msg-op" data-act="resend" data-i="${i}" title="直接重新发送，不用重新打字">🔁 重发</button><button class="msg-op" data-act="fill" data-i="${i}" title="填回输入框，改几个字再发">✎ 改写</button>`:''}${m.opts&&m.opts.length?`<button class="msg-op" data-act="options" data-i="${i}" title="重新打开选项弹窗">▸ 选项</button>`:''}</div></div></div>`).join('');
   bindMsgOps(box);
 }
 // 生成选项按钮 HTML
@@ -2798,15 +2902,17 @@ async function callModel(text,atts,picked){
   const data=await res.json();
   let content=data.choices?.[0]?.message?.content;
   if(!content) throw new Error('未收到有效回复');
-  // 解析 <<<选项 ... >>> 块 → 变成可点击按钮
-  let opts=null;
+  // 解析 <<<问题 / <<<选项 ... >>> 块 → 变成弹窗选项
+  let opts=null,question=null;
+  const q=content.match(/<<<问题\s*\n([\s\S]*?)\n>>>/);
+  if(q){question=q[1].trim().slice(0,80);content=content.replace(q[0],'').trim();}
   const m=content.match(/<<<选项\s*\n([\s\S]*?)\n>>>/);
   if(m){
     opts=m[1].split('\n').map(x=>x.trim().replace(/^[-*·\d.\s]+/,'')).filter(Boolean).slice(0,4).map(x=>({label:x,send:x}));
     content=content.replace(m[0],'').trim();
     if(!opts.length)opts=null;
   }
-  return {content,opts,via:{name:p.name||picked.pid,model,reason:picked.reason}};
+  return {content,opts,question,via:{name:p.name||picked.pid,model,reason:picked.reason}};
 }
 
 const TOOL_PROMPTS={
@@ -2843,7 +2949,7 @@ async function sendChat(text){
     box.appendChild(typing); box.scrollTop=box.scrollHeight;
   }
   const cfg=S.aiConfig||DEFAULT.aiConfig;
-  let reply, via='', replyOpts=null;
+  let reply, via='', replyOpts=null, replyQuestion=null;
   const tool=S.toolMode?TOOL_PROMPTS[S.toolMode]:null;
   const finalText=tool?tool.prefix+'\n\n用户的需求：'+(text||'请开始'):localText;
   // 有图时强制选视觉模型，避免"有视觉Key但路由到文字模型"导致看不了图
@@ -2854,7 +2960,7 @@ async function sendChat(text){
       reply=hasImg?'📷 检测到你上传了图片/视频，但还没配置能看图的模型。\n\n点右上角「设置」，在「通义千问（百炼）」一栏填入 API Key（模型名保持默认 qwen4-max；qwen-vl-max 已下线）。\n\n保存后**直接再发一次**，系统会自动识别图片——不用切换任何模式。':
         '🔑 大模型模式已开启，但还没检测到可用的 API Key。\n\n请点右上角「设置」，在 DeepSeek 或通义千问（百炼）的 Key 栏粘贴密钥并保存。';
     }else{
-      try{ const r=await callModel(finalText,atts,picked); reply=r.content; replyOpts=r.opts||null; via=' · '+r.via.name+(r.via.model?'（'+r.via.model+'）':''); }
+      try{ const r=await callModel(finalText,atts,picked); reply=r.content; replyOpts=r.opts||null; replyQuestion=r.question||null; via=' · '+r.via.name+(r.via.model?'（'+r.via.model+'）':''); }
       catch(e){
         const msg=String(e&&e.message||e);
         if(/model_not_found|model not found|model not exist/i.test(msg)){
@@ -2883,8 +2989,9 @@ async function sendChat(text){
   }
   if(typing)typing.remove();
   S.toolMode='';updateToolHint();
-  chatMsgs().push({role:'assistant',content:reply,via:via||undefined,opts:replyOpts||undefined}); touchChat(); save(); renderChat();
+  chatMsgs().push({role:'assistant',content:reply,via:via||undefined,question:replyQuestion||undefined,opts:replyOpts||undefined}); touchChat(); save(); renderChat();
   if(box)box.scrollTop=box.scrollHeight;
+  maybeOpenChoiceModal();
 }
 function localToolReply(tool,text,tables){
   if(tool==='data'){
